@@ -6,31 +6,26 @@ import { COLORS, FORMATION, PAGES } from "../worldConfig";
 import { FONT_BOLD, FONT_DISPLAY } from "../fonts";
 import { Toon } from "../toon";
 import Player from "./Player";
+import { idle, rest } from "../poses";
 
 const smooth = THREE.MathUtils.smoothstep;
-
-// The striker at the centre spot who takes the kick-off
-export function Kicker() {
-  const leg = useRef();
-  const scroll = useScroll();
-  useFrame(() => {
-    const page = scroll.offset * (PAGES - 1);
-    // back swing, strike, then settle
-    const back = smooth(page, 0.0, 0.07) * 0.9;
-    const strike = smooth(page, 0.07, 0.13) * 1.9;
-    const settle = smooth(page, 0.25, 0.6) * 1.0;
-    leg.current.rotation.x = back - strike + settle;
-  });
-  return <Player ref={leg} position={[-0.42, 0, -0.62]} rotation={[0, 0.45, 0]} />;
-}
 
 // 4-3-3 on the own half: every player is one area of the tech stack
 export default function Formation() {
   const labels = useRef([]);
+  const rigs = useRef([]);
   const scroll = useScroll();
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const page = scroll.offset * (PAGES - 1);
+    const t = state.clock.elapsedTime;
+    // everyone breathes, bounces on their toes and glances around
+    rigs.current.forEach((r, i) => {
+      if (!r?.root) return;
+      rest(r);
+      idle(r, t + i * 0.9, 1);
+      r.root.position.y += Math.abs(Math.sin(t * 3 + i)) * 0.04;
+    });
     const show = smooth(page, 1.2, 1.6) * (1 - smooth(page, 2.65, 3.05));
     labels.current.forEach((g, i) => {
       if (!g) return;
@@ -55,7 +50,15 @@ export default function Formation() {
             <ringGeometry args={[1.25, 1.45, 32]} />
             <meshBasicMaterial color={COLORS.ink} />
           </mesh>
-          <Player scale={1.45} rotation={[0, Math.PI, 0]} kit={p.pos === "GK" ? COLORS.keeper : COLORS.kit} outline={0.03} />
+          <Player
+            ref={(el) => (rigs.current[i] = el)}
+            scale={1.3}
+            rotation={[0, Math.PI, 0]}
+            kit={p.pos === "GK" ? COLORS.keeper : COLORS.kit}
+            number={p.number}
+            expression={i % 3 === 0 ? "happy" : "focus"}
+            iris={["#6b3a1c", "#2c4a7a", "#3b5a2a"][i % 3]}
+          />
           <Billboard ref={(el) => (labels.current[i] = el)} position={[0, 0.4, -2.3]}>
             <Text
               font={FONT_DISPLAY}

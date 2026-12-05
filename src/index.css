@@ -57,6 +57,11 @@ html {
   pointer-events: none;
 }
 .manga-panel > * { position: relative; }
+@media (max-width: 639px) {
+  .manga-panel { box-shadow: 4px 4px 0 #111; border-width: 2.5px; }
+  .manga-panel::before { width: 70px; height: 70px; }
+  .manga-card { box-shadow: 4px 4px 0 #111; border-width: 2.5px; }
+}
 .manga-button {
   display: inline-block;
   font-family: "Bangers", "Impact", sans-serif;

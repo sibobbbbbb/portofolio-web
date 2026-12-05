@@ -39,10 +39,10 @@ const Contact = () => {
 
   return (
     <div className="flex justify-center items-center py-6">
-      <div className="manga-panel w-full max-w-3xl p-6 sm:p-8 lg:p-10 text-[#111]">
+      <div className="manga-panel w-full max-w-3xl p-5 sm:p-8 lg:p-10 text-[#111]">
         <h2 className="manga-display text-3xl text-center mb-6">Contact Me</h2>
 
-        <form ref={form} onSubmit={handleSubmit} className="space-y-6">
+        <form ref={form} onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           <div>
             <label className="block text-xs font-extrabold uppercase tracking-widest mb-2" htmlFor="from_name">
               Your Name
@@ -82,7 +82,7 @@ const Contact = () => {
               name="message"
               value={formData.message}
               onChange={handleInputChange}
-              className="manga-input text-sm w-full p-2.5 h-40 text-black"
+              className="manga-input text-sm w-full p-2.5 h-32 sm:h-40 text-black"
               placeholder="What do you want to say?"
               required
             ></textarea>

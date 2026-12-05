@@ -7,7 +7,8 @@ import { PAGES } from "./worldConfig";
 import CameraRig from "./scenes/CameraRig";
 import Stadium from "./scenes/Stadium";
 import Ball from "./scenes/Ball";
-import Formation, { Kicker } from "./scenes/Formation";
+import Formation from "./scenes/Formation";
+import Protagonist from "./scenes/Protagonist";
 import Scoreboard from "./scenes/Scoreboard";
 import Jumbotrons from "./scenes/Jumbotrons";
 import GoalBurst from "./scenes/GoalBurst";
@@ -40,14 +41,15 @@ export default function World({ onSwitch2D }) {
         flat
         shadows
         dpr={[1, 1.5]}
-        camera={{ fov: 50, near: 0.1, far: 900, position: [3.2, 1.25, -5.2] }}
+        camera={{ fov: 50, near: 0.1, far: 900, position: [3.2, 1.4, 1.6] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
         <Suspense fallback={null}>
           <ScrollControls pages={PAGES} damping={0.2}>
             <CameraRig />
             <Stadium />
-            <Kicker />
+            <Protagonist mode="kickoff" />
+            <Protagonist mode="final" />
             <Ball fx={fx} />
             <Formation />
             <Scoreboard />
