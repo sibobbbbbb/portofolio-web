@@ -22,3 +22,134 @@ html {
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+/* Thin dark scrollbar shared by modals and panels */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #171717; border-radius: 4px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background-color: #404040; border-radius: 20px; }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: #404040 #171717; }
+
+/* ---------- 3D match overlay: manga style ---------- */
+.manga-display {
+  font-family: "Bangers", "Impact", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.manga-panel {
+  position: relative;
+  background: #fffaf0;
+  border: 3px solid #111;
+  box-shadow: 6px 6px 0 #111;
+  color: #111;
+}
+/* halftone accent in the top right corner */
+.manga-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 110px;
+  height: 110px;
+  background-image: radial-gradient(#ff8a3d 1.7px, transparent 2px);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(225deg, #000 20%, transparent 65%);
+  mask-image: linear-gradient(225deg, #000 20%, transparent 65%);
+  pointer-events: none;
+}
+.manga-panel > * { position: relative; }
+.manga-button {
+  display: inline-block;
+  font-family: "Bangers", "Impact", sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.07em;
+  color: #111;
+  background: #ff8a3d;
+  border: 3px solid #111;
+  box-shadow: 4px 4px 0 #111;
+  padding: 0.45rem 1.4rem;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.manga-button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #111; }
+.manga-scroll::-webkit-scrollbar { width: 6px; }
+.manga-scroll::-webkit-scrollbar-thumb { background: #111; }
+.manga-scroll { scrollbar-width: thin; scrollbar-color: #111 transparent; }
+
+/* manga speed lines (opacity driven by the ball speed) */
+.speed-lines {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(17, 17, 17, 0.85) 0deg 0.45deg, transparent 0.45deg 4.7deg),
+    repeating-conic-gradient(from 2.1deg at 50% 50%, rgba(255, 250, 240, 0.7) 0deg 0.3deg, transparent 0.3deg 9.3deg);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 36%, #000 78%);
+  mask-image: radial-gradient(ellipse at center, transparent 36%, #000 78%);
+  will-change: opacity, transform;
+}
+
+/* existing Contact form restyled as a post-match interview */
+.contact-panel > div:last-child { padding: 0 !important; }
+.contact-panel > div:last-child > div {
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 1.75rem 1.5rem !important;
+}
+.contact-panel > div:last-child h2 { display: none; }
+.contact-panel form > * + * { margin-top: 0.8rem !important; }
+.contact-panel label {
+  font-size: 0.75rem !important;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.25rem !important;
+}
+.contact-panel input,
+.contact-panel textarea {
+  background: #fff !important;
+  border: 2px solid #111 !important;
+  border-radius: 0 !important;
+}
+.contact-panel textarea { height: 7rem !important; }
+.contact-panel input:focus,
+.contact-panel textarea:focus { box-shadow: 3px 3px 0 #ff8a3d !important; }
+.contact-panel button[type="submit"] {
+  font-family: "Bangers", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: #111 !important;
+  background: #ff8a3d !important;
+  border: 3px solid #111;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #111;
+}
+.contact-panel button[type="submit"]:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #111; }
+
+/* ---------- 2D site: same anime football feel ---------- */
+.page-2d {
+  background:
+    radial-gradient(rgba(63, 174, 73, 0.18) 1.2px, transparent 1.5px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #fffaf0 0%, #f3f8ea 100%);
+}
+/* sunset sky behind the kick-off, fading into the page */
+.sunset-top {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.2px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #7cc4ff 0%, #bfe0ff 22%, #ffc7a8 52%, #ffb37a 70%, rgba(255, 250, 240, 0) 100%);
+}
+.manga-card {
+  background: #fffaf0;
+  border: 3px solid #111;
+  box-shadow: 5px 5px 0 #111;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.manga-card:hover { transform: translate(-2px, -3px) rotate(-0.6deg); box-shadow: 8px 8px 0 #111; }
+.pitch-strip {
+  background: repeating-linear-gradient(90deg, #3fae49 0 48px, #359a3f 48px 96px);
+}
+.manga-input {
+  background: #fff;
+  border: 2px solid #111;
+  outline: none;
+}
+.manga-input:focus { box-shadow: 3px 3px 0 #ff8a3d; }
+.contact-panel .manga-panel { box-shadow: none !important; }
+.contact-panel .manga-panel::before { display: none; }

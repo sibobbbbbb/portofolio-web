@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { PROJECTS, CATEGORIES } from "../constants";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGithub, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
+import ProjectModal from "./ProjectModal";
+import SectionTitle from "./SectionTitle";
 
 const Projects = () => {
   const [activeTab, setActiveTab] = useState("Featured");
@@ -15,27 +16,23 @@ const Projects = () => {
       : PROJECTS.filter((project) => project.category === activeTab);
 
   return (
-    <div className="pb-20">
-      <motion.h2
-        initial={{ opacity: 0, y: -20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-        className="my-20 text-center text-4xl font-bold text-neutral-200"
-      >
-        Projects
-      </motion.h2>
+    <div className="pb-10">
+      <SectionTitle
+        tag="02 · Match Highlights"
+        title="Projects"
+        subtitle="Pick a replay. Click a card for the full breakdown."
+      />
 
       {/* FILTER */}
-      <div className="flex flex-wrap justify-center gap-3 mb-8 px-4">
+      <div className="mb-8 flex flex-wrap justify-center gap-3 px-2">
         {CATEGORIES.map((category) => (
           <button
             key={category}
             onClick={() => setActiveTab(category)}
-            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
+            className={`border-2 border-[#111] px-4 py-1.5 text-sm font-extrabold uppercase tracking-wide transition-all duration-200 ${
               activeTab === category
-                ? "bg-neutral-200 text-neutral-900 border-neutral-200 shadow-[0_0_15px_rgba(255,255,255,0.3)] scale-105"
-                : "bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-600 hover:text-neutral-200"
+                ? "-rotate-2 bg-[#ff8a3d] text-[#111] shadow-[3px_3px_0_#111]"
+                : "bg-[#fffaf0] text-[#111] hover:-translate-y-0.5 hover:bg-[#7cc4ff] hover:shadow-[3px_3px_0_#111]"
             }`}
           >
             {category}
@@ -44,205 +41,77 @@ const Projects = () => {
       </div>
 
       {/* GRID */}
-      <div className="container mx-auto px-4 lg:px-12">
-        <style>{`
-          .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-          }
-          .custom-scrollbar::-webkit-scrollbar-track {
-            background: #171717;
-            border-radius: 4px;
-          }
-          .custom-scrollbar::-webkit-scrollbar-thumb {
-            background-color: #404040;
-            border-radius: 20px;
-          }
-          .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background-color: #525252;
-          }
-          .custom-scrollbar {
-            scrollbar-width: thin;
-            scrollbar-color: #404040 #171717;
-          }
-        `}</style>
+      <div className="manga-scroll max-h-[900px] overflow-y-auto px-1 pb-4 pt-2 sm:px-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, index) => (
+              <motion.div
+                key={project.title}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.25 }}
+                onClick={() => {
+                  if (project.link) {
+                    window.open(project.link, "_blank", "noopener,noreferrer");
+                  } else {
+                    setSelectedProject(project);
+                  }
+                }}
+                className="manga-card group flex cursor-pointer flex-col overflow-hidden"
+              >
+                <div className="relative h-48 w-full overflow-hidden border-b-[3px] border-[#111] bg-white">
+                  <img
+                    src={project.image}
+                    alt={project.alt || project.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {/* jersey number */}
+                  <span className="manga-display absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#111] bg-[#ff8a3d] text-xl text-[#111]">
+                    {index + 1}
+                  </span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#111]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="manga-display -rotate-3 border-2 border-[#111] bg-[#fffaf0] px-3 py-1 text-lg tracking-wider text-[#111] shadow-[3px_3px_0_#111]">
+                      {project.link ? "Visit Website" : "Click for Details"}
+                    </span>
+                  </div>
+                </div>
 
-        <div className="max-h-[800px] overflow-y-auto custom-scrollbar p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
-                <motion.div
-                  key={project.title}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.3 }}
-                  onClick={() => {
-                    if (project.link) {
-                      window.open(project.link, "_blank", "noopener,noreferrer");
-                    } else {
-                      setSelectedProject(project);
-                    }
-                  }}
-                  className="group relative bg-neutral-900/50 border border-neutral-800 rounded-2xl overflow-hidden hover:border-neutral-500 transition-colors duration-300 flex flex-col cursor-pointer"
-                >
-                  <div className="relative h-48 w-full overflow-hidden">
-                    <img
-                      src={project.image}
-                      alt={project.alt || project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <span className="text-neutral-200 text-sm font-medium border border-neutral-500 px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm">
-                        {project.link ? "Visit Website" : "Click for Details"}
-                      </span>
-                    </div>
+                <div className="flex flex-grow flex-col p-5">
+                  <div className="mb-3">
+                    <span className="bg-[#111] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#7cc4ff]">
+                      {project.category}
+                    </span>
                   </div>
 
-                  <div className="p-6 flex flex-col flex-grow">
-                    <div className="mb-3">
-                      <span className="text-[10px] font-bold text-neutral-300 uppercase tracking-widest border border-neutral-700/50 bg-neutral-800/50 px-2 py-1 rounded">
-                        {project.category}
-                      </span>
-                    </div>
+                  <h3 className="mb-2 text-xl font-extrabold text-[#111]">{project.title}</h3>
 
-                    <h3 className="text-xl font-bold text-neutral-200 mb-3 transition-colors">
-                      {project.title}
-                    </h3>
-
-                    <p className="text-neutral-400 text-sm mb-4 flex-grow line-clamp-3 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 mt-auto pt-4 border-t border-neutral-800/50">
-                      {project.technologies.slice(0, 4).map((tech, i) => (
-                        <span
-                          key={i}
-                          className="text-xs font-medium text-neutral-400 bg-neutral-800 px-2 py-1 rounded"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 4 && (
-                        <span className="text-xs font-medium text-neutral-500 px-1 py-1">
-                          +{project.technologies.length - 4}
-                        </span>
-                      )}
-                    </div>
+                  <div className="mb-4 flex-grow">
+                    <p className="line-clamp-3 text-sm leading-relaxed text-[#444]">{project.description}</p>
                   </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+
+                  <div className="mt-auto flex flex-wrap gap-2 border-t-2 border-dashed border-[#111]/25 pt-4">
+                    {project.technologies.slice(0, 4).map((tech) => (
+                      <span key={tech} className="border border-[#111] bg-white px-2 py-0.5 text-xs font-semibold text-[#111]">
+                        {tech}
+                      </span>
+                    ))}
+                    {project.technologies.length > 4 && (
+                      <span className="px-1 py-0.5 text-xs font-bold text-[#d9601a]">
+                        +{project.technologies.length - 4}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* MODAL */}
-      <AnimatePresence>
-        {selectedProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-            {/* BACKDROP */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              onClick={() => setSelectedProject(null)}
-              className="absolute inset-0 bg-neutral-950/90"
-            />
-
-            {/* MODAL CONTENT */}
-            <motion.div
-              layoutId={`modal-${selectedProject.title}`}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto custom-scrollbar bg-neutral-900 border border-neutral-700 rounded-2xl shadow-2xl flex flex-col will-change-transform"
-            >
-              {/* CLOSE BUTTON */}
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 z-10 p-2 bg-black/50 text-neutral-400 hover:text-white rounded-full transition-colors border border-neutral-700/50"
-              >
-                <FaTimes size={20} />
-              </button>
-
-              {/* IMAGE */}
-              <div className="w-full h-64 sm:h-80 relative flex-shrink-0 bg-neutral-800">
-                <img
-                  src={selectedProject.image}
-                  alt={selectedProject.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent" />
-              </div>
-
-              {/* DETAIL */}
-              <div className="p-6 sm:p-8 space-y-6">
-                <div>
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="text-xs font-bold text-neutral-300 uppercase tracking-widest border border-neutral-700 bg-neutral-800 px-3 py-1 rounded-full">
-                      {selectedProject.category}
-                    </span>
-                  </div>
-                  <h2 className="text-3xl font-bold text-white mb-2">
-                    {selectedProject.title}
-                  </h2>
-                </div>
-
-                <div className="prose prose-invert max-w-none">
-                  <p className="text-neutral-300 text-base leading-relaxed whitespace-pre-line text-justify">
-                    {selectedProject.description}
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="text-sm font-semibold text-neutral-400 uppercase tracking-wider mb-3">
-                    Technologies Used
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProject.technologies.map((tech, i) => (
-                      <span
-                        key={i}
-                        className="text-sm font-medium text-neutral-300 bg-neutral-800 border border-neutral-700 px-3 py-1.5 rounded-md"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {(selectedProject.github || selectedProject.link) && (
-                  <div className="pt-6 border-t border-neutral-800 flex flex-wrap gap-4">
-                    {selectedProject.github && (
-                      <a
-                        href={selectedProject.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-2 px-6 py-3 bg-neutral-200 text-neutral-900 rounded-full font-bold hover:bg-white hover:scale-105 transition-all"
-                      >
-                        <FaGithub size={20} /> View Source Code
-                      </a>
-                    )}
-                    {selectedProject.link && (
-                      <a
-                        href={selectedProject.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-2 px-6 py-3 bg-neutral-800 text-neutral-200 border border-neutral-700 rounded-full font-bold hover:bg-neutral-700 hover:scale-105 transition-all"
-                      >
-                        <FaExternalLinkAlt size={18} /> Visit Website
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </div>
   );
 };
