@@ -4,19 +4,42 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import TechStack from "./components/TechStack";
 import Contact from "./components/Contact";
+import SectionTitle from "./components/SectionTitle";
+import { lazy, Suspense } from "react";
+import useViewMode from "./hooks/useViewMode";
+
+const World = lazy(() => import("./world/World"));
+
+const Booting = () => (
+  <div className="fixed inset-0 flex items-center justify-center bg-[#111] text-sm font-bold uppercase tracking-[0.3em] text-[#ff8a3d]">
+    warming up...
+  </div>
+);
 
 export default function App() {
+  const { mode, capable, choose } = useViewMode();
+
+  if (mode === "3d") {
+    return (
+      <Suspense fallback={<Booting />}>
+        <World onSwitch2D={() => choose("2d")} />
+      </Suspense>
+    );
+  }
+
   return (
-    <div className="overflow-x-hidden text-stone-300 antialiased scrollbar-hide">
-      <div className="fixed inset-0 -z-10">
-        <div className="relative h-full w-full bg-slate-950">
-          <div className="relative h-full w-full bg-black">
-            <div className="absolute bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
-            <div className="absolute left-0 right-0 top-[-10%] h-[1000px] w-[1000px] rounded-full bg-[radial-gradient(circle_400px_at_50%_300px,#fbfbfb36,#000)]"></div>
-          </div>
-        </div>
-      </div>
-      <div className="container mx-auto px-8">
+    <div className="relative overflow-x-hidden text-[#111] antialiased scrollbar-hide">
+      <div className="page-2d fixed inset-0 -z-10" />
+      <div className="sunset-top pointer-events-none absolute inset-x-0 top-0 -z-10 h-[115vh]" />
+      {capable && (
+        <button
+          onClick={() => choose("3d")}
+          className="manga-display fixed bottom-5 right-5 z-40 flex items-center gap-2 border-[3px] border-[#111] bg-[#ff8a3d] px-4 py-2 text-lg tracking-wider text-[#111] shadow-[4px_4px_0_#111] transition hover:-translate-y-0.5 hover:-rotate-2"
+        >
+          <span aria-hidden="true">⚽</span> enter 3D world
+        </button>
+      )}
+      <div className="container mx-auto px-5 sm:px-8">
         <Navbar />
         <section id="profile">
           <Profile />
@@ -27,10 +50,11 @@ export default function App() {
         <section id="projects">
           <Projects />
         </section>
-        <section id="techstack" className="pt-10">
+        <section id="techstack">
           <TechStack />
         </section>
-        <section id="contact">
+        <section id="contact" className="pb-24">
+          <SectionTitle tag="04 · Final Whistle" title="Post-match interview" subtitle="Got a question for the player? The mic is yours." />
           <Contact />
         </section>
       </div>

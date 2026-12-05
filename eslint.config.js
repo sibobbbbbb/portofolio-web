@@ -35,4 +35,12 @@ export default [
       ],
     },
   },
+  {
+    // react-three-fiber JSX props are not DOM props
+    files: ['src/world/**/*.{js,jsx}'],
+    rules: {
+      'react/no-unknown-property': 'off',
+      'react/prop-types': 'off',
+    },
+  },
 ]

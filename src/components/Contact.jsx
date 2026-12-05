@@ -38,13 +38,13 @@ const Contact = () => {
   };
 
   return (
-    <div className="flex justify-center items-center py-14 ">
-      <div className="w-full max-w-3xl rounded-lg shadow-lg p-8 lg:p-12 text-stone border">
-        <h2 className="text-4xl font-bold text-center mb-8">Contact Me</h2>
+    <div className="flex justify-center items-center py-6">
+      <div className="manga-panel w-full max-w-3xl p-6 sm:p-8 lg:p-10 text-[#111]">
+        <h2 className="manga-display text-3xl text-center mb-6">Contact Me</h2>
 
         <form ref={form} onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-lg mb-2" htmlFor="from_name">
+            <label className="block text-xs font-extrabold uppercase tracking-widest mb-2" htmlFor="from_name">
               Your Name
             </label>
             <input
@@ -53,13 +53,13 @@ const Contact = () => {
               name="from_name"
               value={formData.from_name}
               onChange={handleInputChange}
-              className="text-sm w-full p-2 rounded-lg bg-slate-50 text-black border border-stone-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="manga-input text-sm w-full p-2.5 text-black"
               placeholder="What's your name?"
               required
             />
           </div>
           <div>
-            <label className="block text-lg mb-2" htmlFor="from_email">
+            <label className="block text-xs font-extrabold uppercase tracking-widest mb-2" htmlFor="from_email">
               Your Email
             </label>
             <input
@@ -68,13 +68,13 @@ const Contact = () => {
               name="from_email"
               value={formData.from_email}
               onChange={handleInputChange}
-              className="text-sm w-full p-2 rounded-lg bg-slate-50 text-black border border-stone-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="manga-input text-sm w-full p-2.5 text-black"
               placeholder="What's your email?"
               required
             />
           </div>
           <div>
-            <label className="block text-lg mb-2" htmlFor="message">
+            <label className="block text-xs font-extrabold uppercase tracking-widest mb-2" htmlFor="message">
               Your Message
             </label>
             <textarea
@@ -82,7 +82,7 @@ const Contact = () => {
               name="message"
               value={formData.message}
               onChange={handleInputChange}
-              className="text-sm w-full p-2 h-40 rounded-lg bg-slate-50 text-black border border-stone-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="manga-input text-sm w-full p-2.5 h-40 text-black"
               placeholder="What do you want to say?"
               required
             ></textarea>
@@ -90,7 +90,7 @@ const Contact = () => {
           <div className="text-center">
             <button
               type="submit"
-              className="bg-white text-black font-bold py-2 px-8 rounded-lg transition duration-300 ease-in-out hover:bg-slate-600 hover:text-white"
+              className="manga-button"
             >
               Send
             </button>
@@ -98,7 +98,7 @@ const Contact = () => {
         </form>
 
         {messageSent && (
-          <p className="text-center text-green-500 mt-4">
+          <p className="text-center font-bold text-[#2f8a3a] mt-4">
             Message Sent Successfully!
           </p>
         )}
