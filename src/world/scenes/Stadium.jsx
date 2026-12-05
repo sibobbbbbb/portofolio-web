@@ -13,6 +13,9 @@ function seeded(seed) {
   };
 }
 
+// Tablets get a lighter shadow map
+const SHADOW_SIZE = typeof navigator !== "undefined" && navigator.maxTouchPoints > 0 ? 1024 : 2048;
+
 const SUN_DIR = new THREE.Vector3(0.12, 0.14, -1).normalize();
 
 // ---------- SKY ----------
@@ -379,7 +382,7 @@ export default function Stadium() {
         intensity={2.4}
         color="#ffe2bd"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW_SIZE, SHADOW_SIZE]}
         shadow-bias={-0.0006}
         shadow-camera-left={-55}
         shadow-camera-right={55}

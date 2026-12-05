@@ -24,12 +24,12 @@ const Projects = () => {
       />
 
       {/* FILTER */}
-      <div className="mb-8 flex flex-wrap justify-center gap-3 px-2">
+      <div className="mb-6 flex flex-wrap justify-center gap-2 px-1 sm:mb-8 sm:gap-3 sm:px-2">
         {CATEGORIES.map((category) => (
           <button
             key={category}
             onClick={() => setActiveTab(category)}
-            className={`border-2 border-[#111] px-4 py-1.5 text-sm font-extrabold uppercase tracking-wide transition-all duration-200 ${
+            className={`border-2 border-[#111] px-3 py-1 text-xs font-extrabold sm:px-4 sm:py-1.5 sm:text-sm uppercase tracking-wide transition-all duration-200 ${
               activeTab === category
                 ? "-rotate-2 bg-[#ff8a3d] text-[#111] shadow-[3px_3px_0_#111]"
                 : "bg-[#fffaf0] text-[#111] hover:-translate-y-0.5 hover:bg-[#7cc4ff] hover:shadow-[3px_3px_0_#111]"
@@ -40,9 +40,13 @@ const Projects = () => {
         ))}
       </div>
 
+      <p className="-mt-2 mb-3 text-center text-xs font-bold uppercase tracking-widest text-[#d9601a] md:hidden">
+        Swipe for more →
+      </p>
+
       {/* GRID */}
-      <div className="manga-scroll max-h-[900px] overflow-y-auto px-1 pb-4 pt-2 sm:px-3">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="manga-scroll -mx-5 px-5 pb-4 pt-2 sm:mx-0 sm:px-3 md:max-h-[900px] md:overflow-y-auto">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pr-5 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:pb-0 md:pr-0 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, index) => (
               <motion.div
@@ -59,16 +63,16 @@ const Projects = () => {
                     setSelectedProject(project);
                   }
                 }}
-                className="manga-card group flex cursor-pointer flex-col overflow-hidden"
+                className="manga-card group flex w-[80%] flex-shrink-0 cursor-pointer snap-start flex-col overflow-hidden sm:w-[60%] md:w-auto"
               >
-                <div className="relative h-48 w-full overflow-hidden border-b-[3px] border-[#111] bg-white">
+                <div className="relative h-36 w-full sm:h-48 overflow-hidden border-b-[3px] border-[#111] bg-white">
                   <img
                     src={project.image}
                     alt={project.alt || project.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   {/* jersey number */}
-                  <span className="manga-display absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#111] bg-[#ff8a3d] text-xl text-[#111]">
+                  <span className="manga-display absolute left-3 top-3 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border-[3px] border-[#111] bg-[#ff8a3d] text-xl text-[#111]">
                     {index + 1}
                   </span>
                   <div className="absolute inset-0 flex items-center justify-center bg-[#111]/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -78,28 +82,28 @@ const Projects = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-grow flex-col p-5">
+                <div className="flex flex-grow flex-col p-4 sm:p-5">
                   <div className="mb-3">
                     <span className="bg-[#111] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#7cc4ff]">
                       {project.category}
                     </span>
                   </div>
 
-                  <h3 className="mb-2 text-xl font-extrabold text-[#111]">{project.title}</h3>
+                  <h3 className="mb-2 text-lg font-extrabold sm:text-xl text-[#111]">{project.title}</h3>
 
                   <div className="mb-4 flex-grow">
-                    <p className="line-clamp-3 text-sm leading-relaxed text-[#444]">{project.description}</p>
+                    <p className="line-clamp-2 text-[13px] sm:line-clamp-3 sm:text-sm leading-relaxed text-[#444]">{project.description}</p>
                   </div>
 
-                  <div className="mt-auto flex flex-wrap gap-2 border-t-2 border-dashed border-[#111]/25 pt-4">
-                    {project.technologies.slice(0, 4).map((tech) => (
+                  <div className="mt-auto flex flex-wrap gap-1.5 border-t-2 border-dashed border-[#111]/25 pt-3 sm:gap-2 sm:pt-4">
+                    {project.technologies.slice(0, 3).map((tech) => (
                       <span key={tech} className="border border-[#111] bg-white px-2 py-0.5 text-xs font-semibold text-[#111]">
                         {tech}
                       </span>
                     ))}
-                    {project.technologies.length > 4 && (
+                    {project.technologies.length > 3 && (
                       <span className="px-1 py-0.5 text-xs font-bold text-[#d9601a]">
-                        +{project.technologies.length - 4}
+                        +{project.technologies.length - 3}
                       </span>
                     )}
                   </div>

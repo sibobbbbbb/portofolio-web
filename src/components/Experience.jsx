@@ -1,8 +1,10 @@
 import { EXPERIENCES } from "../constants";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import SectionTitle from "./SectionTitle";
 
 const Experience = () => {
+  const [open, setOpen] = useState({});
   return (
     <div className="pb-10">
       <SectionTitle
@@ -19,11 +21,11 @@ const Experience = () => {
           return (
             <motion.div
               key={experience.company}
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: index * 0.05 }}
               viewport={{ once: true }}
-              className="relative mb-10 sm:pl-16"
+              className="relative mb-6 sm:mb-10 sm:pl-16"
             >
               {/* match day ball */}
               <div className="manga-display absolute left-0 top-4 hidden h-11 w-11 items-center justify-center rounded-full border-[3px] border-[#111] bg-[#fffaf0] text-lg text-[#111] shadow-[2px_2px_0_#111] sm:flex">
@@ -31,7 +33,7 @@ const Experience = () => {
               </div>
 
               <div
-                className={`manga-panel p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6 ${
+                className={`manga-panel p-4 transition-transform duration-200 hover:-translate-y-1 sm:p-6 ${
                   index % 2 ? "hover:rotate-[0.6deg]" : "hover:-rotate-[0.6deg]"
                 }`}
               >
@@ -48,11 +50,24 @@ const Experience = () => {
                   </span>
                   <span className="text-xs font-bold text-[#555]">{experience.period}</span>
                 </div>
-                <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                  <h3 className="text-xl font-extrabold text-[#111]">{experience.role}</h3>
+                <div className="mt-2 flex flex-col gap-0.5 sm:mt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <h3 className="text-lg font-extrabold sm:text-xl text-[#111]">{experience.role}</h3>
                   <span className="text-sm font-bold text-[#d9601a] sm:text-right">{experience.company}</span>
                 </div>
-                <p className="mt-3 text-left text-sm leading-relaxed sm:text-justify text-[#2a2a2a]">{experience.description}</p>
+                <p
+                  className={`mt-2 text-left text-[13px] leading-relaxed text-[#2a2a2a] sm:mt-3 sm:text-justify sm:text-sm sm:line-clamp-none ${
+                    open[index] ? "" : "line-clamp-4"
+                  }`}
+                >
+                  {experience.description}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => ({ ...o, [index]: !o[index] }))}
+                  className="mt-2 text-xs font-extrabold uppercase tracking-widest text-[#d9601a] sm:hidden"
+                >
+                  {open[index] ? "Show less" : "Read more"}
+                </button>
               </div>
             </motion.div>
           );
