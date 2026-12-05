@@ -1,7 +1,7 @@
-<!-- public/robots.txt -->
+# robots.txt for farhanraditya.com
 User-agent: *
 Allow: /
-Sitemap: https://farhanra.me/sitemap.xml
+Sitemap: https://www.farhanraditya.com/sitemap.xml
 
 # Specific instructions for major search engines
 User-agent: Googlebot

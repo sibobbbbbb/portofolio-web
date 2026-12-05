@@ -4,12 +4,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaGithub, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
 
 const Projects = () => {
-  const [activeTab, setActiveTab] = useState("All");
+  const [activeTab, setActiveTab] = useState("Featured");
   const [selectedProject, setSelectedProject] = useState(null);
 
   const filteredProjects =
     activeTab === "All"
       ? PROJECTS
+      : activeTab === "Featured"
+      ? PROJECTS.filter((project) => project.featured)
       : PROJECTS.filter((project) => project.category === activeTab);
 
   return (

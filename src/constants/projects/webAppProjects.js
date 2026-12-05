@@ -17,6 +17,7 @@ export const WEB_APP_PROJECTS = [
   {
     title: "ITB Academic Chatbot with RAG",
     category: "Web App",
+    featured: true,
     image: uiChatbotITB,
     alt: "ITB academic chatbot interface showing an answer with a document source panel",
     description:
@@ -36,8 +37,50 @@ export const WEB_APP_PROJECTS = [
     link: "https://chat.six.itb.ac.id",
   },
   {
+    title: "RYOKAN - AI Risk Accountability System",
+    category: "Web App",
+    featured: true,
+    image: uiRyokan,
+    alt: "Tampilan antarmuka RYOKAN, AI pre-trade accountability system untuk crypto futures trading",
+    description:
+      "An AI-powered pre-trade accountability system for cryptocurrency futures traders. RYOKAN introduces deliberate friction before trade execution through a 3-step flow: live market structure analysis (EMA 9/21/50/200 + S/R zone clustering from Binance data), AI-powered thesis evaluation via LLM that hard-blocks weak entries, and a mathematically rigorous risk matrix with 3-tier position sizing, liquidation price calculation, and R:R ratio. The AI agent character Ryokan Tetsu evaluates trade theses against real market data using chain-of-thought reasoning, and will refuse to proceed if the thesis is structurally unsound.",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "TailwindCSS",
+      "OpenRouter (LLM)",
+      "Binance API",
+      "Framer Motion",
+      "Zustand",
+      "lightweight-charts",
+    ],
+    github: "https://github.com/sibobbbbbb/ryokan",
+    link: "https://ryokan-nine.vercel.app",
+  },
+  {
+    title: "Citizen Reporting System",
+    category: "Web App",
+    featured: true,
+    image: uiCitizenSystem,
+    alt: "Tampilan antarmuka Dashboard Dinas dan Web Warga Citizen Reporting System",
+    description:
+      "A Proof of Concept (PoC) for a Citizen Reporting System built on a Microservices Architecture using Go (Golang). The system is designed for high concurrency, fault tolerance, and data privacy using AES-256 encryption. It utilizes RabbitMQ for asynchronous event-driven communication (dispatching reports), Server-Sent Events (SSE) for real-time notifications, and Nginx as a secure gateway. The infrastructure includes Polyglot Persistence (PostgreSQL & MongoDB), MinIO for object storage, and full observability with Prometheus & Grafana.",
+    technologies: [
+      "Go (Golang)",
+      "React.js",
+      "RabbitMQ",
+      "PostgreSQL",
+      "MongoDB",
+      "Docker",
+      "Nginx",
+      "MinIO",
+    ],
+    github: "https://github.com/sibobbbbbb/citizen-reporting-system",
+  },
+  {
     title: "Project Management Module (AHER)",
     category: "Web App",
+    featured: true,
     image: uiAher,
     alt: "Tampilan antarmuka Modul Manajemen Proyek pada aplikasi AHER",
     description:
@@ -54,6 +97,7 @@ export const WEB_APP_PROJECTS = [
   {
     title: "LMS GDGOC ITB",
     category: "Web App",
+    featured: true,
     image: uiGDGoC,
     alt: "Tampilan antarmuka Landing Page Learning Management System GDGOC ITB",
     description:
@@ -64,6 +108,7 @@ export const WEB_APP_PROJECTS = [
   {
     title: "BEAST Community Platform",
     category: "Web App",
+    featured: true,
     image: uiBeast,
     alt: "Tampilan antarmuka Landing Page aplikasi BEAST Community Platform",
     description:
@@ -78,25 +123,6 @@ export const WEB_APP_PROJECTS = [
       "Docker",
     ],
     github: "https://github.com/sibobbbbbb/beast-academy",
-  },
-  {
-    title: "RYOKAN — AI Risk Accountability System",
-    category: "Web App",
-    image: uiRyokan,
-    alt: "Tampilan antarmuka RYOKAN, AI pre-trade accountability system untuk crypto futures trading",
-    description:
-      "An AI-powered pre-trade accountability system for cryptocurrency futures traders. RYOKAN introduces deliberate friction before trade execution through a 3-step flow: live market structure analysis (EMA 9/21/50/200 + S/R zone clustering from Binance data), AI-powered thesis evaluation via LLM that hard-blocks weak entries, and a mathematically rigorous risk matrix with 3-tier position sizing, liquidation price calculation, and R:R ratio. The AI agent character Ryokan Tetsu evaluates trade theses against real market data using chain-of-thought reasoning — and will refuse to proceed if the thesis is structurally unsound.",
-    technologies: [
-      "Next.js",
-      "TypeScript",
-      "TailwindCSS",
-      "OpenRouter (gpt-oss-120b)",
-      "Binance API",
-      "Framer Motion",
-      "Zustand",
-      "lightweight-charts",
-    ],
-    github: "https://github.com/sibobbbbbb/ryokan",
   },
   {
     title: "BlockTicket DApp",
@@ -115,25 +141,6 @@ export const WEB_APP_PROJECTS = [
       "Ethers.js",
     ],
     github: "https://github.com/sibobbbbbb/blockticket-dapp",
-  },
-  {
-    title: "Citizen Reporting System",
-    category: "Web App",
-    image: uiCitizenSystem,
-    alt: "Tampilan antarmuka Dashboard Dinas dan Web Warga Citizen Reporting System",
-    description:
-      "A Proof of Concept (PoC) for a Citizen Reporting System built on a Microservices Architecture using Go (Golang). The system is designed for high concurrency, fault tolerance, and data privacy using AES-256 encryption. It utilizes RabbitMQ for asynchronous event-driven communication (dispatching reports), Server-Sent Events (SSE) for real-time notifications, and Nginx as a secure gateway. The infrastructure includes Polyglot Persistence (PostgreSQL & MongoDB), MinIO for object storage, and full observability with Prometheus & Grafana.",
-    technologies: [
-      "Go (Golang)",
-      "React.js",
-      "RabbitMQ",
-      "PostgreSQL",
-      "MongoDB",
-      "Docker",
-      "Nginx",
-      "MinIO",
-    ],
-    github: "https://github.com/sibobbbbbb/citizen-reporting-system",
   },
   {
     title: "Direblo - Diploma Registry Blockchain",

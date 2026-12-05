@@ -2,7 +2,7 @@ import { WEB_APP_PROJECTS } from "./projects/webAppProjects";
 import { MOBILE_APP_PROJECTS } from "./projects/mobileAppProjects";
 import { DESKTOP_APP_PROJECTS } from "./projects/desktopAppProjects";
 
-export const CATEGORIES = ["All", "Web App", "Mobile App", "Desktop App"];
+export const CATEGORIES = ["Featured", "All", "Web App", "Mobile App", "Desktop App"];
 
 export const PROJECTS = [
   ...WEB_APP_PROJECTS,

@@ -9,11 +9,11 @@ export const PROFILE = {
   cvLink: "/CV-Farhan-Raditya-Aji.pdf",
   cvLabel: "View Resume",
   seo: {
-    name: "Farhan Raditya Aji - Informatics Engineering Student at ITB",
-    title: "Web Developer | Mobile Developer | Software Engineer",
+    name: "Farhan Raditya Aji - Software Engineer",
+    title: "Software Engineer | Backend | AI Systems",
     description:
-      "Farhan Raditya Aji's portfolio, an Informatics Engineering student at the Bandung Institute of Technology (ITB) with expertise in web development, mobile development, and software engineering.",
+      "Portfolio of Farhan Raditya Aji, an Informatics Engineering graduate from Institut Teknologi Bandung (ITB) building backend systems, internal tools, and AI applications such as RAG chatbots and LLM-gated workflows.",
   },
 };
 
-export const HERO_CONTENT = `Recent Informatics Engineering graduate from Institut Teknologi Bandung (ITB) with dual specializations in Software System Engineering and Cyber Security. Experienced in architecting scalable backend systems and full-stack applications utilizing Java (Spring Boot), Go, and Node.js. Possesses a proven track record of delivering enterprise-grade solutions across multiple professional internships and complex engineering projects. Adept at problem-solving with a strong passion for secure cloud infrastructure, microservices architecture, and distributed systems.`;
+export const HERO_CONTENT = `Informatics Engineering graduate from Institut Teknologi Bandung (ITB), specializing in Software System Engineering and Cyber Security. I build REST backends in Java (Spring Boot), TypeScript, Go, and Python with PostgreSQL, Docker, and CI/CD, plus AI systems such as a RAG-based academic chatbot and an LLM-gated risk system. Currently a Software Engineer Intern at Toyota Motor Manufacturing Indonesia, delivering internal tools that replace manual workflows and working with PMs, UI/UX, and frontend teams from requirements to release.`;

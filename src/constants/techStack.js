@@ -22,14 +22,16 @@ import {
   SiRabbitmq,
   SiNginx,
   SiBootstrap,
-  SiApachekafka,
-  SiKubernetes,
   SiPrometheus,
   SiGrafana,
   SiMinio,
   SiFlask,
   SiGo,
+  SiFastapi,
+  SiHono,
+  SiPrisma,
 } from "react-icons/si";
+import { TbBrain, TbDatabaseSearch } from "react-icons/tb";
 import qt from "../assets/qt.png";
 import javafx from "../assets/javafx.png";
 
@@ -72,11 +74,12 @@ export const TECH_CATEGORIES = [
     ],
   },
   {
-    title: "Data Eng & AI",
+    title: "AI & RAG",
     delay: 0.3,
     items: [
-      { Icon: SiApachekafka, className: "text-4xl text-white", title: "Apache Kafka" },
-      { Icon: SiRabbitmq, className: "text-4xl text-orange-500", title: "RabbitMQ" },
+      { Icon: SiFastapi, className: "text-4xl text-teal-400", title: "FastAPI" },
+      { Icon: TbDatabaseSearch, className: "text-4xl text-amber-400", title: "ChromaDB (Vector Database)" },
+      { Icon: TbBrain, className: "text-4xl text-pink-400", title: "LLM & RAG (OpenRouter)" },
     ],
   },
   {
@@ -89,6 +92,9 @@ export const TECH_CATEGORIES = [
       { Icon: FaJava, className: "text-4xl text-red-500", title: "Java" },
       { Icon: FaPython, className: "text-4xl text-blue-500", title: "Python" },
       { Icon: SiFlask, className: "text-4xl text-white", title: "Flask" },
+      { Icon: SiHono, className: "text-4xl text-orange-400", title: "Hono" },
+      { Icon: SiPrisma, className: "text-4xl text-white", title: "Prisma ORM" },
+      { Icon: SiRabbitmq, className: "text-4xl text-orange-500", title: "RabbitMQ" },
       { Icon: SiPostgresql, className: "text-4xl text-blue-400", title: "PostgreSQL" },
       { Icon: SiMongodb, className: "text-4xl text-green-500", title: "MongoDB" },
       { Icon: SiMinio, className: "text-4xl text-red-400", title: "MinIO Object Storage" },
@@ -99,7 +105,6 @@ export const TECH_CATEGORIES = [
     delay: 0.4,
     items: [
       { Icon: SiDocker, className: "text-4xl text-blue-500", title: "Docker" },
-      { Icon: SiKubernetes, className: "text-4xl text-blue-600", title: "Kubernetes" },
       { Icon: SiNginx, className: "text-4xl text-green-500", title: "Nginx" },
       { Icon: SiPrometheus, className: "text-4xl text-orange-600", title: "Prometheus" },
       { Icon: SiGrafana, className: "text-4xl text-orange-400", title: "Grafana" },

@@ -9,18 +9,24 @@ export const EXPERIENCES = [
     role: "Software Engineer Intern",
     company: "PT. Akhdani Reka Solusi",
     period: "June 2025 - September 2025",
-    description: "Designed and engineered the Project Management Module for the company's internal HR Super-App. Collaborated closely with Senior Engineers and UI/UX designers to migrate legacy manual processes into a centralized digital system using Java Spring Boot and PostgreSQL.",
+    description: "Collaborated with a fellow intern to develop the Project Management Module for AHER (Akhdani HR), giving management unified visibility over project tracking and task ownership across internal operations for the first time. Built the backend with Java Spring Boot, implementing RESTful APIs on PostgreSQL and LeafDB, and designed database schemas for Work Breakdown Structures (WBS), task hierarchies, and master data. Partnered with the UI/UX team to turn design specifications into Thymeleaf/Bootstrap interfaces that passed stakeholder acceptance testing within the project timeline.",
   },
   {
     role: "IT Associates",
     company: "Google Developer Groups on Campus ITB",
     period: "April 2025 - October 2025",
-    description: "Developed and implemented the entire RESTful API backend for the Google Developer Groups on Campus (GDGoC) ITB Learning Management System (LMS), supporting core functionalities like user management, course delivery, and event handling. Designed and built a task submission system, including a Command Line Interface (CLI) tool published globally via npm, to facilitate efficient and standardized problem set submissions for users.",
+    description: "Co-architected and delivered the RESTful API backend for GDGoC ITB's Learning Management System alongside one engineer, covering user management, course delivery, and event handling. Designed and built a task submission system, including a Command Line Interface (CLI) tool published via npm, for standardized problem set submissions. Served as the primary backend liaison to the frontend team, defining API contracts and resolving integration blockers.",
   },
   {
-    role: "Full Stack Developer",
+    role: "Frontend Engineer",
+    company: "Ganesha Interactive Media (GIM) ITB",
+    period: "February 2025 - August 2025",
+    description: "Delivered GIM ITB's “Our Works” archive from zero, replacing manually maintained static pages with a dynamic, API-driven content system using tag-based fetching across four categories (Game, Visual Art, Audio Art, Story). Refactored Visual Art and Audio Art into a shared WorkCard component, removing duplicated logic and keeping both sections visually consistent.",
+  },
+  {
+    role: "Software Engineer",
     company: "Bandung Tennis Enthusiast (BEAST)",
     period: "January 2025 - May 2025",
-    description: "Designed and developed a scalable web platform to digitally transform the community's membership system. Collaborated in the SDLC process, from gathering requirements with the client to deploying the solution using Vue.js and Node.js, which has been successfully deployed to support the community's daily operations.",
+    description: "Built BEAST's first digital platform, replacing spreadsheet membership tracking, offline event coordination, and trainer notes with one web system for the active community. Implemented authentication and authorization with JWT and Google OAuth 2.0, designed a normalized PostgreSQL schema with Prisma ORM, and deployed the full stack with Docker and CI/CD pipelines that removed manual deployment steps.",
   },
 ];
