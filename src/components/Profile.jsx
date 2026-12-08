@@ -39,7 +39,7 @@ const Profile = () => {
             <div className="mt-2 flex items-center justify-between sm:mt-3">
               <span className="manga-display whitespace-nowrap text-xl leading-none sm:text-2xl">FARHAN FC</span>
               <span className="whitespace-nowrap bg-[#111] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#7cc4ff] sm:px-2 sm:text-[10px] sm:tracking-widest">
-                Backend · AI
+                SWE · AI
               </span>
             </div>
           </motion.div>
@@ -66,7 +66,7 @@ const Profile = () => {
               variants={childVariants}
               className="mt-3 inline-block bg-[#7cc4ff] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#111] sm:text-sm"
             >
-              Software Engineer · Backend & AI Systems
+              {PROFILE.headline}
             </motion.p>
 
             <div className="sr-only">
@@ -79,16 +79,19 @@ const Profile = () => {
               {HERO_CONTENT}
             </motion.p>
 
-            <motion.div variants={childVariants} className="mt-5 sm:mt-7">
-              <a
-                href={PROFILE.cvLink}
-                rel="noopener noreferrer"
-                target="_blank"
-                className="manga-button"
-                aria-label={`View CV ${PROFILE.name}`}
-              >
-                {PROFILE.cvLabel}
-              </a>
+            <motion.div variants={childVariants} className="mt-5 flex flex-wrap gap-3 sm:mt-7 sm:gap-4">
+              {PROFILE.cvs.map((cv, i) => (
+                <a
+                  key={cv.href}
+                  href={cv.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  className={`manga-button ${i ? "manga-button-alt" : ""}`}
+                  aria-label={`${cv.label} of ${PROFILE.name}`}
+                >
+                  {cv.label}
+                </a>
+              ))}
             </motion.div>
           </motion.div>
         </div>

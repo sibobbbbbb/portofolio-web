@@ -54,13 +54,21 @@ const Experience = () => {
                   <h3 className="text-lg font-extrabold sm:text-xl text-[#111]">{experience.role}</h3>
                   <span className="text-sm font-bold text-[#d9601a] sm:text-right">{experience.company}</span>
                 </div>
-                <p
-                  className={`mt-2 text-left text-[13px] leading-relaxed text-[#2a2a2a] sm:mt-3 sm:text-justify sm:text-sm sm:line-clamp-none ${
-                    open[index] ? "" : "line-clamp-4"
+                {experience.team && (
+                  <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[#3fae49]">{experience.team}</p>
+                )}
+                <ul
+                  className={`mt-2 space-y-1.5 text-left text-[13px] leading-relaxed text-[#2a2a2a] sm:mt-3 sm:text-sm ${
+                    open[index] ? "" : "max-h-28 overflow-hidden sm:max-h-none"
                   }`}
                 >
-                  {experience.description}
-                </p>
+                  {experience.points.map((point) => (
+                    <li key={point} className="relative pl-4">
+                      <span className="absolute left-0 top-[0.55em] h-2 w-2 rounded-full border-2 border-[#111] bg-[#ff8a3d]" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
                 <button
                   type="button"
                   onClick={() => setOpen((o) => ({ ...o, [index]: !o[index] }))}

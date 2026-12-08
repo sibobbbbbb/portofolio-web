@@ -3,22 +3,43 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Loader, Scroll, ScrollControls, useScroll } from "@react-three/drei";
 import { SOCIAL_LINKS } from "../constants";
 import ProjectModal from "../components/ProjectModal";
-import { PAGES } from "./worldConfig";
+import { OVERHEAD, PAGES, SFX } from "./worldConfig";
 import CameraRig from "./scenes/CameraRig";
 import Stadium from "./scenes/Stadium";
 import Ball from "./scenes/Ball";
 import Formation from "./scenes/Formation";
 import Protagonist from "./scenes/Protagonist";
+import OverheadStriker from "./scenes/OverheadStriker";
 import Scoreboard from "./scenes/Scoreboard";
-import Jumbotrons from "./scenes/Jumbotrons";
+import TrophyRoom from "./scenes/TrophyRoom";
 import GoalBurst from "./scenes/GoalBurst";
 import Overlay from "./Overlay";
 
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+
 // Writes scroll progress and ball speed into DOM elements without re-rendering React
-function DomFx({ barRef, linesRef, fx }) {
+function DomFx({ barRef, linesRef, impactRef, sfxRefs, fx }) {
   const scroll = useScroll();
   useFrame(() => {
+    const page = scroll.offset * (PAGES - 1);
     if (barRef.current) barRef.current.style.width = `${scroll.offset * 100}%`;
+    // manga impact frame: the picture inverts for a beat when the boot meets the ball
+    if (impactRef.current) {
+      const o = clamp01(1 - Math.abs(page - OVERHEAD.contact) / 0.035);
+      impactRef.current.style.opacity = o.toFixed(3);
+      impactRef.current.style.visibility = o > 0 ? "visible" : "hidden";
+    }
+    // sound effect lettering slams in, holds, then fades
+    SFX.forEach((sfx, i) => {
+      const el = sfxRefs.current[i];
+      if (!el) return;
+      const inn = clamp01((page - sfx.from) / 0.06);
+      const out = clamp01((sfx.to - page) / 0.08);
+      const o = Math.min(inn, out);
+      el.style.opacity = o.toFixed(3);
+      el.style.visibility = o > 0 ? "visible" : "hidden";
+      el.style.transform = `rotate(${sfx.side === "left" ? -8 : 7}deg) scale(${(2.2 - 1.2 * inn).toFixed(3)})`;
+    });
     const lines = linesRef.current;
     if (lines) {
       const o = Math.min(Math.max((fx.current.speed - 7) / 16, 0), 0.85);
@@ -33,6 +54,8 @@ export default function World({ onSwitch2D }) {
   const [selected, setSelected] = useState(null);
   const bar = useRef();
   const lines = useRef();
+  const impact = useRef();
+  const sfx = useRef([]);
   const fx = useRef({ speed: 0, page: 0 });
 
   return (
@@ -49,13 +72,14 @@ export default function World({ onSwitch2D }) {
             <CameraRig />
             <Stadium />
             <Protagonist mode="kickoff" />
-            <Protagonist mode="final" />
+            <Protagonist mode="pass" />
+            <OverheadStriker />
             <Ball fx={fx} />
-            <Formation />
+            <Formation onSelect={setSelected} />
             <Scoreboard />
-            <Jumbotrons onSelect={setSelected} />
+            <TrophyRoom />
             <GoalBurst />
-            <DomFx barRef={bar} linesRef={lines} fx={fx} />
+            <DomFx barRef={bar} linesRef={lines} impactRef={impact} sfxRefs={sfx} fx={fx} />
             <Scroll html style={{ width: "100%" }}>
               <Overlay onSelect={setSelected} onSwitch2D={onSwitch2D} />
             </Scroll>
@@ -66,6 +90,21 @@ export default function World({ onSwitch2D }) {
       {/* manga speed lines, faded in by the ball speed */}
       <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
         <div ref={lines} className="speed-lines absolute -inset-[10%] opacity-0" />
+      </div>
+
+      {/* manga impact frame and sound effects for the finale */}
+      <div ref={impact} className="impact-frame pointer-events-none fixed inset-0 z-10" style={{ opacity: 0, visibility: "hidden" }} />
+      <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+        {SFX.map((s, i) => (
+          <span
+            key={s.text}
+            ref={(el) => (sfx.current[i] = el)}
+            className={`sfx-text absolute ${s.side === "left" ? "left-[8%] top-[18%]" : "right-[7%] top-[14%]"}`}
+            style={{ opacity: 0, visibility: "hidden" }}
+          >
+            {s.text}
+          </span>
+        ))}
       </div>
 
       {/* HEADER */}

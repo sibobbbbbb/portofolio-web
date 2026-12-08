@@ -80,3 +80,39 @@ export function celebrate(rig, t, amount = 1) {
   rig.torso.rotation.x += -0.15 * amount;
   rig.head.rotation.x += -0.3 * amount;
 }
+
+/*
+  Overhead (bicycle) kick, original choreography.
+  load: 0..1 crouch before the jump, flip: 0..1 from take-off to contact,
+  strike: 0..1 the kicking leg whipping over, fall: 0..1 coming down onto the back.
+  Writes leg/arm/torso joints; the body rotation itself is set by the caller.
+*/
+export function overhead(rig, load, flip, strike, fall) {
+  const air = flip * (1 - fall);
+  // crouch
+  rig.thighL.rotation.x += -0.7 * load * (1 - flip);
+  rig.thighR.rotation.x += -0.7 * load * (1 - flip);
+  rig.shinL.rotation.x += 1.2 * load * (1 - flip);
+  rig.shinR.rotation.x += 1.2 * load * (1 - flip);
+  rig.torso.rotation.x += 0.35 * load * (1 - flip);
+  // scissor: the left leg swings up first and drops, the right leg loads then whips over
+  const scissor = Math.sin(Math.min(flip * 1.4, 1) * Math.PI);
+  rig.thighL.rotation.x += -1.7 * scissor * (1 - fall) + 0.5 * strike * (1 - fall);
+  rig.shinL.rotation.x += 0.8 * scissor * (1 - fall);
+  rig.thighR.rotation.x += lerp(0.5 * air, -2.3, strike) * (1 - fall);
+  rig.shinR.rotation.x += lerp(1.5 * air, 0.05, strike) * (1 - fall);
+  // arms thrown out for balance, chest open to the sky
+  rig.armL.rotation.z += 1.35 * air;
+  rig.armR.rotation.z -= 1.35 * air;
+  rig.armL.rotation.x += 0.5 * air;
+  rig.armR.rotation.x += 0.5 * air;
+  rig.torso.rotation.x += -0.25 * air;
+  rig.head.rotation.x += 0.45 * air;
+  // landing: arms down to cushion, knees up
+  rig.armL.rotation.z += 0.6 * fall;
+  rig.armR.rotation.z -= 0.6 * fall;
+  rig.thighL.rotation.x += -0.9 * fall;
+  rig.thighR.rotation.x += -0.6 * fall;
+  rig.shinL.rotation.x += 1.0 * fall;
+  rig.shinR.rotation.x += 0.8 * fall;
+}
