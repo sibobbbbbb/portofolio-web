@@ -3,7 +3,9 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Loader, Scroll, ScrollControls, useScroll } from "@react-three/drei";
 import { SOCIAL_LINKS } from "../constants";
 import ProjectModal from "../components/ProjectModal";
-import { OVERHEAD, PAGES, SFX } from "./worldConfig";
+import { GOAL_PAGE, OVERHEAD, PAGES, SFX, STRIKER } from "./worldConfig";
+import { sfx } from "../audio/sound";
+import SoundToggle from "../components/SoundToggle";
 import CameraRig from "./scenes/CameraRig";
 import Stadium from "./scenes/Stadium";
 import Ball from "./scenes/Ball";
@@ -17,11 +19,28 @@ import Overlay from "./Overlay";
 
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 
+// Sound cues fired once when the scroll passes their page going forward
+const CUES = [
+  { page: 0.02, play: () => sfx("whistle") },
+  { page: STRIKER.kickoff.strikeFrom + 0.02, play: () => sfx("kick") },
+  { page: STRIKER.pass.strikeFrom + 0.03, play: () => (sfx("kick"), sfx("whoosh", 0.05, 2.6)) },
+  { page: OVERHEAD.contact - 0.008, play: () => sfx("impact") },
+  { page: GOAL_PAGE, play: () => (sfx("cheer"), sfx("whistle", 1.6, true)) },
+];
+
 // Writes scroll progress and ball speed into DOM elements without re-rendering React
 function DomFx({ barRef, linesRef, impactRef, sfxRefs, fx }) {
   const scroll = useScroll();
+  const last = useRef(0);
   useFrame(() => {
     const page = scroll.offset * (PAGES - 1);
+    // only forward, and only small steps: jumping far (e.g. a fresh load mid-page) stays quiet
+    if (page > last.current && page - last.current < 0.5) {
+      CUES.forEach((c) => {
+        if (last.current < c.page && page >= c.page) c.play();
+      });
+    }
+    last.current = page;
     if (barRef.current) barRef.current.style.width = `${scroll.offset * 100}%`;
     // manga impact frame: the picture inverts for a beat when the boot meets the ball
     if (impactRef.current) {
@@ -132,6 +151,7 @@ export default function World({ onSwitch2D }) {
                 <Icon />
               </a>
             ))}
+            <SoundToggle className="ml-2" />
             <button
               onClick={onSwitch2D}
               className="ml-2 border-2 border-[#111] bg-[#111] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#fffaf0] shadow-[2px_2px_0_#ff8a3d] transition hover:bg-[#ff8a3d] hover:text-[#111]"

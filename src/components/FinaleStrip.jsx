@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import SectionTitle from "./SectionTitle";
+import { sfx } from "../audio/sound";
 
 const INK = "#111";
 const ORANGE = "#ff8a3d";
@@ -72,13 +73,17 @@ const OVERHEAD = {
   elbowL: [106, 172], handL: [90, 190], elbowR: [122, 120], handR: [104, 104],
 };
 
-function Panel({ label, number, children, className = "" }) {
+function Panel({ label, number, children, className = "", onEnter }) {
   return (
-    <div className={`manga-panel relative overflow-hidden p-0 ${className}`}>
+    <motion.div
+      className={`manga-panel relative overflow-hidden p-0 ${className}`}
+      viewport={{ once: true, amount: 0.4 }}
+      onViewportEnter={onEnter}
+    >
       <span className="manga-display absolute left-2 top-2 z-10 bg-[#111] px-1.5 text-xs tracking-wider text-[#ff8a3d]">{number}</span>
       {children}
       <p className="manga-display border-t-[3px] border-[#111] bg-[#fffaf0] px-3 py-1.5 text-lg tracking-wide text-[#111]">{label}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -100,7 +105,7 @@ const FinaleStrip = () => {
 
       <div key={take} className="mx-auto grid max-w-6xl gap-4 sm:gap-5 md:grid-cols-3">
         {/* 1. SPIN PASS */}
-        <Panel number="01" label="The spin pass" className="md:-rotate-1">
+        <Panel number="01" label="The spin pass" className="md:-rotate-1" onEnter={() => (sfx("kick", T.pass), sfx("whoosh", T.pass + 0.05, 1.1))}>
           <svg viewBox="0 0 300 220" className="block w-full bg-[#7cc4ff]" role="img" aria-label="The number 8 strikes a spinning pass that curls through the air">
             <SpeedLines cx={300} cy={60} outer={360} />
             <rect y="196" width="300" height="24" fill="#3fae49" />
@@ -147,7 +152,7 @@ const FinaleStrip = () => {
         </Panel>
 
         {/* 2. OVERHEAD KICK */}
-        <Panel number="02" label="The overhead kick" className="md:mt-6 md:rotate-1">
+        <Panel number="02" label="The overhead kick" className="md:mt-6 md:rotate-1" onEnter={() => sfx("impact", T.flip + 0.45)}>
           <svg viewBox="0 0 300 220" className="block w-full bg-[#fffaf0]" role="img" aria-label="The number 10 flips upside down and volleys the ball overhead">
             <SpeedLines cx={150} cy={56} outer={360} opacity={0.3} count={44} />
             <rect y="196" width="300" height="24" fill="#3fae49" />
@@ -186,7 +191,7 @@ const FinaleStrip = () => {
         </Panel>
 
         {/* 3. GOAL */}
-        <Panel number="03" label="Top corner. Game over." className="md:-rotate-1">
+        <Panel number="03" label="Top corner. Game over." className="md:-rotate-1" onEnter={() => (sfx("cheer", T.goal + 0.5), sfx("whistle", T.goal + 1.8, true))}>
           <svg viewBox="0 0 300 220" className="block w-full bg-[#ffcfae]" role="img" aria-label="The ball flies into the top corner of the net: goal">
             <SpeedLines cx={226} cy={70} outer={360} opacity={0.15} />
             <rect y="196" width="300" height="24" fill="#3fae49" />
