@@ -4,6 +4,7 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import TechStack from "./components/TechStack";
 import Contact from "./components/Contact";
+import FinaleStrip from "./components/FinaleStrip";
 import SectionTitle from "./components/SectionTitle";
 import { lazy, Suspense } from "react";
 import useViewMode from "./hooks/useViewMode";
@@ -53,8 +54,11 @@ export default function App() {
         <section id="techstack">
           <TechStack />
         </section>
+        <section id="finale">
+          <FinaleStrip />
+        </section>
         <section id="contact" className="pb-24">
-          <SectionTitle tag="04 · Final Whistle" title="Post-match interview" subtitle="Got a question for the player? The mic is yours." />
+          <SectionTitle tag="05 · Final Whistle" title="Post-match interview" subtitle="Got a question for the player? The mic is yours." />
           <Contact />
         </section>
       </div>

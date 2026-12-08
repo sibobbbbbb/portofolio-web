@@ -36,9 +36,9 @@ function updateWind(rings, strike, origin, dir) {
 }
 
 /*
-  The No. 10 of Farhan FC, an original anime-style striker.
-  mode "kickoff": idles at the centre spot, then strikes the ball when the user starts scrolling.
-  mode "final": waits at the edge of the box, fires the winning shot, turns and celebrates.
+  An original anime-style kicker of Farhan FC.
+  mode "kickoff": the No. 10 idles at the centre spot, then strikes the ball when the user starts scrolling.
+  mode "pass": the No. 8 runs up and whips a spinning pass into the box, then celebrates the goal.
 */
 export default function Protagonist({ mode }) {
   const rig = useRef();
@@ -71,12 +71,11 @@ export default function Protagonist({ mode }) {
     let face = windUp > 0.05 && settle < 0.5 ? "shout" : "focus";
 
     // finale: turn to the crowd and celebrate after the goal
-    let targetTurn = cfg.rotation;
-    if (mode === "final") {
+    const targetTurn = cfg.rotation;
+    if (mode === "pass") {
       const party = smooth(page, GOAL_PAGE, GOAL_PAGE + 0.1);
       if (party > 0) {
         celebrate(r, t, party);
-        targetTurn = cfg.celebrateRotation;
         face = "happy";
       }
     }
@@ -94,7 +93,7 @@ export default function Protagonist({ mode }) {
   return (
     <>
       <group position={cfg.position}>
-        <Player ref={rig} captain number={10} expression="focus" iris="#6b3a1c" />
+        <Player ref={rig} captain={cfg.captain} number={cfg.number} expression="focus" iris={cfg.captain ? "#6b3a1c" : "#2c4a7a"} />
       </group>
       <WindBurst refs={wind} />
     </>

@@ -12,8 +12,29 @@ import uiGDGoC from "../../assets/projects/GDGOC.png";
 import uiCitizenSystem from "../../assets/projects/Citizen.png";
 import uiSecureChat from "../../assets/projects/SecureChat.png";
 import uiRyokan from "../../assets/projects/Ryokan.svg";
+import uiTmminQc from "../../assets/projects/TMMIN-QC.svg";
 
 export const WEB_APP_PROJECTS = [
+  {
+    title: "TMMIN QC Digital System",
+    category: "Web App",
+    featured: true,
+    image: uiTmminQc,
+    alt: "Illustration of a paper QC checksheet turning into a KPI dashboard",
+    description:
+      "Internal work for the Quality Control department at Toyota Motor Manufacturing Indonesia (TMMIN). Re-engineered paper-based QC daily management (~53 min of admin per checksheet) into one connected system: 4 Power Apps capture data once at the source and feed a modular KPI dashboard built to plug in new modules. Around it: a prototype dashboard that flags machine measurements nearing their tolerance limit (≥80%) before they become defects, an offline-first Flutter app that logs rework per engine number to close a gap of ~148 untracked repair hours, and an automated supplier quality workflow handling 30 cases across 23 suppliers. Internal system, so there is no public demo or repository.",
+    technologies: [
+      "Power Apps",
+      "Power Automate",
+      "SharePoint",
+      "Office Scripts",
+      "Vue",
+      "Hono",
+      "PostgreSQL",
+      "Flutter",
+    ],
+    github: "",
+  },
   {
     title: "ITB Academic Chatbot with RAG",
     category: "Web App",

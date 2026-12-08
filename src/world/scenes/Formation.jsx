@@ -10,8 +10,8 @@ import { idle, rest } from "../poses";
 
 const smooth = THREE.MathUtils.smoothstep;
 
-// 4-3-3 on the own half: every player is one area of the tech stack
-export default function Formation() {
+// 4-3-3 on the own half: every player is one project
+export default function Formation({ onSelect }) {
   const labels = useRef([]);
   const rigs = useRef([]);
   const scroll = useScroll();
@@ -40,9 +40,25 @@ export default function Formation() {
   return (
     <group>
       {FORMATION.map((p, i) => (
-        <group key={`${p.pos}${p.tech}`} position={[p.x, 0, p.z]}>
-          {/* token base */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} receiveShadow>
+        <group
+          key={p.project.title}
+          position={[p.x, 0, p.z]}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect?.(p.project);
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            document.body.style.cursor = "pointer";
+          }}
+          onPointerOut={() => (document.body.style.cursor = "auto")}
+        >
+          {/* token base, also the click target that opens the project */}
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.03, 0]}
+            receiveShadow
+          >
             <circleGeometry args={[1.25, 32]} />
             <Toon color={COLORS.paper} />
           </mesh>
@@ -79,7 +95,7 @@ export default function Formation() {
               outlineColor={COLORS.ink}
               anchorY="top"
             >
-              {p.tech}
+              {p.label}
             </Text>
           </Billboard>
         </group>
