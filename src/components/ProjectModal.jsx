@@ -1,9 +1,16 @@
 /* eslint-disable react/prop-types */
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { sfx } from "../audio/sound";
 import { FaGithub, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
 
 // Project detail modal, shared by the 2D Projects grid and the 3D city
 const ProjectModal = ({ project, onClose }) => {
+  // a little tap when a project opens
+  useEffect(() => {
+    if (project) sfx("click");
+  }, [project]);
+
   return (
           <AnimatePresence>
       {project && (

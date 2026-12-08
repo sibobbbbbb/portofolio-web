@@ -8,6 +8,8 @@ import FinaleStrip from "./components/FinaleStrip";
 import SectionTitle from "./components/SectionTitle";
 import { lazy, Suspense } from "react";
 import useViewMode from "./hooks/useViewMode";
+import SoundToggle from "./components/SoundToggle";
+import { MUSIC_CREDIT } from "./audio/sound";
 
 const World = lazy(() => import("./world/World"));
 
@@ -32,6 +34,7 @@ export default function App() {
     <div className="relative overflow-x-hidden text-[#111] antialiased scrollbar-hide">
       <div className="page-2d fixed inset-0 -z-10" />
       <div className="sunset-top pointer-events-none absolute inset-x-0 top-0 -z-10 h-[115vh]" />
+      <SoundToggle className="fixed bottom-5 left-5 z-40" />
       {capable && (
         <button
           onClick={() => choose("3d")}
@@ -60,6 +63,7 @@ export default function App() {
         <section id="contact" className="pb-24">
           <SectionTitle tag="05 · Final Whistle" title="Post-match interview" subtitle="Got a question for the player? The mic is yours." />
           <Contact />
+          <p className="mt-10 text-center text-[11px] text-[#777]">{MUSIC_CREDIT}</p>
         </section>
       </div>
     </div>
