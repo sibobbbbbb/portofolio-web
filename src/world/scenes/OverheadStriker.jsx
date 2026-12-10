@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useScroll } from "@react-three/drei";
 import * as THREE from "three";
-import { GOAL_PAGE, OVERHEAD as O, PAGES } from "../worldConfig";
+import { timeline } from "../timeline";
+import { GOAL_PAGE, OVERHEAD as O } from "../worldConfig";
 import { celebrate, idle, overhead, rest } from "../poses";
 import { finale } from "../finale";
 import Player from "./Player";
@@ -17,14 +17,13 @@ const HIP = 0.95; // hip height of the rig
 */
 export default function OverheadStriker() {
   const rig = useRef();
-  const scroll = useScroll();
   const turn = useRef(O.rotation);
   const footLocal = useMemo(() => new THREE.Vector3(0, -0.44, 0.08), []);
 
   useFrame((state, delta) => {
     const r = rig.current;
     if (!r?.root) return;
-    const page = scroll.offset * (PAGES - 1);
+    const page = timeline.page;
     const t = state.clock.elapsedTime + 2.3;
     rest(r);
 

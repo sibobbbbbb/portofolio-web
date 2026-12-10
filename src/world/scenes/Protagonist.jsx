@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useScroll } from "@react-three/drei";
 import * as THREE from "three";
-import { GOAL_PAGE, PAGES, STRIKER } from "../worldConfig";
+import { timeline } from "../timeline";
+import { GOAL_PAGE, STRIKER } from "../worldConfig";
 import { celebrate, idle, kick, rest, run } from "../poses";
 import Player from "./Player";
 
@@ -43,7 +43,6 @@ function updateWind(rings, strike, origin, dir) {
 export default function Protagonist({ mode }) {
   const rig = useRef();
   const wind = useRef([]);
-  const scroll = useScroll();
   const cfg = STRIKER[mode];
   const origin = useMemo(() => new THREE.Vector3(), []);
   const dir = useMemo(() => new THREE.Vector3(), []);
@@ -52,7 +51,7 @@ export default function Protagonist({ mode }) {
   useFrame((state, delta) => {
     const r = rig.current;
     if (!r?.root) return;
-    const page = scroll.offset * (PAGES - 1);
+    const page = timeline.page;
     const t = state.clock.elapsedTime + cfg.phase;
     rest(r);
 

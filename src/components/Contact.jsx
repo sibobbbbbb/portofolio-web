@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
 import emailjs from "emailjs-com";
-import { EMAILJS_CONFIG } from "../constants";
+import { EMAILJS_CONFIG, SOCIAL_LINKS } from "../constants";
+
+const LINKEDIN = SOCIAL_LINKS.find((l) => l.label === "LinkedIn")?.href;
 
 const Contact = () => {
   const form = useRef();
@@ -9,7 +11,8 @@ const Contact = () => {
     from_email: "",
     message: "",
   });
-  const [messageSent, setMessageSent] = useState(false);
+  // idle | sending | sent | error
+  const [status, setStatus] = useState("idle");
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -18,23 +21,21 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
     emailjs
-      .sendForm(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.templateId,
-        form.current,
-        EMAILJS_CONFIG.userId
-      )
+      .sendForm(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, form.current, EMAILJS_CONFIG.userId)
       .then(
-        (result) => {
-          console.log(result.text);
-          setMessageSent(true);
+        () => {
+          setStatus("sent");
+          // only clear the form once the message really went out
+          setFormData({ from_name: "", from_email: "", message: "" });
         },
         (error) => {
-          console.log(error.text);
+          console.error("Contact form failed:", error?.status, error?.text);
+          setStatus("error");
         }
       );
-    setFormData({ from_name: "", from_email: "", message: "" });
   };
 
   return (
@@ -88,20 +89,31 @@ const Contact = () => {
             ></textarea>
           </div>
           <div className="text-center">
-            <button
-              type="submit"
-              className="manga-button"
-            >
-              Send
+            <button type="submit" className="manga-button disabled:opacity-60" disabled={status === "sending"}>
+              {status === "sending" ? "Sending..." : "Send"}
             </button>
           </div>
         </form>
 
-        {messageSent && (
-          <p className="text-center font-bold text-[#2f8a3a] mt-4">
-            Message Sent Successfully!
-          </p>
-        )}
+        <div aria-live="polite">
+          {status === "sent" && (
+            <p className="mt-4 text-center font-bold text-[#2f8a3a]">Message sent. Thanks, I will get back to you soon!</p>
+          )}
+          {status === "error" && (
+            <p className="mt-4 text-center text-sm font-bold text-[#c0392b]">
+              Sorry, the message did not go through. Your text is still here, so try again in a moment
+              {LINKEDIN && (
+                <>
+                  {" "}or{" "}
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="underline decoration-2 underline-offset-2">
+                    message me on LinkedIn
+                  </a>
+                </>
+              )}
+              .
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
