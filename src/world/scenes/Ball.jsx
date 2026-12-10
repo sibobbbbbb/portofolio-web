@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useScroll } from "@react-three/drei";
 import * as THREE from "three";
-import { BALL_KEYS, BALL_RADIUS, COLORS, DRIVE, PAGES } from "../worldConfig";
+import { timeline } from "../timeline";
+import { BALL_KEYS, BALL_RADIUS, COLORS, DRIVE } from "../worldConfig";
 import { finale } from "../finale";
 import { makePath, sampleAt } from "../path";
 import { Ink, Toon } from "../toon";
@@ -115,7 +115,6 @@ function SpiralTrail({ history, active }) {
 // The ball replaces the old data packet: it follows its own keyed path and leads the camera
 export default function Ball({ fx }) {
   const ref = useRef();
-  const scroll = useScroll();
   const geometry = useMemo(makeBallGeometry, []);
   const curve = useMemo(() => makePath(BALL_KEYS), []);
   const target = useMemo(() => new THREE.Vector3(), []);
@@ -128,7 +127,7 @@ export default function Ball({ fx }) {
   const drive = useRef(0);
 
   useFrame((state, delta) => {
-    const page = scroll.offset * (PAGES - 1);
+    const page = timeline.page;
     sampleAt(BALL_KEYS, curve, page, target);
     target.y = Math.max(target.y, BALL_RADIUS);
     // around the overhead kick the ball is pulled onto the kicking boot

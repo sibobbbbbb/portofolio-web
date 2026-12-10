@@ -35,24 +35,26 @@ import { TbBrain, TbBrandOffice, TbDatabaseSearch, TbFileSearch } from "react-ic
 import { PiMicrosoftExcelLogoBold } from "react-icons/pi";
 
 /*
-  The trophy cabinet: every shelf is one (made up) competition.
-  `cups` are the big trophies, the stack I ship real work with; `usedAt` says where.
-  `medals` are the smaller wins: tools I have used, but less often.
+  The kit bag: every piece of gear holds one area of the tech stack.
+  `main` is the stack I ship real work with; `usedAt` says where.
+  `extras` are tools I have used, but less often.
 */
-export const TROPHY_CABINET = [
+export const KIT_BAG = [
   {
     key: "backend",
-    competition: "Backend League",
+    gear: "boots",
+    gearName: "Boots",
+    area: "Backend",
     note: "REST APIs, services and the data behind them",
     color: "#ffd27a",
-    cups: [
+    main: [
       { name: "Spring Boot", Icon: SiSpringboot, color: "#6db33f", usedAt: ["AHER (Akhdani)"] },
       { name: "Go", Icon: SiGo, color: "#00add8", usedAt: ["Citizen Reporting"] },
       { name: "Hono", Icon: SiHono, color: "#ff5b11", usedAt: ["TMMIN KPI dashboard"] },
       { name: "FastAPI", Icon: SiFastapi, color: "#009688", usedAt: ["RAG Academic Chatbot"] },
       { name: "Node.js · Express", Icon: FaNodeJs, color: "#5fa04e", usedAt: ["GDGoC LMS", "BEAST", "LinkInPurry"] },
     ],
-    medals: [
+    extras: [
       { name: "Java", Icon: FaJava, color: "#e76f00" },
       { name: "Python", Icon: FaPython, color: "#3776ab" },
       { name: "Express", Icon: SiExpress, color: "#111111" },
@@ -62,33 +64,20 @@ export const TROPHY_CABINET = [
     ],
   },
   {
-    key: "ai",
-    competition: "AI Cup",
-    note: "LLM features people can trust",
-    color: "#ff8a3d",
-    cups: [
-      { name: "RAG", Icon: TbFileSearch, color: "#d9601a", usedAt: ["RAG Academic Chatbot"] },
-      { name: "LLM APIs · OpenRouter", Icon: TbBrain, color: "#e0457b", usedAt: ["RYOKAN"] },
-      { name: "ChromaDB", Icon: TbDatabaseSearch, color: "#c48a00", usedAt: ["RAG Academic Chatbot"] },
-    ],
-    medals: [
-      { name: "pandas", Icon: SiPandas, color: "#150458" },
-      { name: "Streamlit", Icon: SiStreamlit, color: "#ff4b4b" },
-    ],
-  },
-  {
     key: "frontend",
-    competition: "Frontend Shield",
+    gear: "jersey",
+    gearName: "Jersey",
+    area: "Frontend",
     note: "Web, mobile and desktop interfaces",
     color: "#7cc4ff",
-    cups: [
+    main: [
       { name: "React", Icon: RiReactjsLine, color: "#1fa9c9", usedAt: ["RAG Academic Chatbot", "LinkInPurry"] },
       { name: "Vue", Icon: FaVuejs, color: "#42b883", usedAt: ["TMMIN KPI dashboard", "BEAST"] },
       { name: "TypeScript", Icon: SiTypescript, color: "#3178c6", usedAt: ["TMMIN", "RYOKAN", "BEAST"] },
       { name: "Next.js", Icon: SiNextdotjs, color: "#111111", usedAt: ["RYOKAN"] },
       { name: "Flutter", Icon: SiFlutter, color: "#02569b", usedAt: ["TMMIN rework app"] },
     ],
-    medals: [
+    extras: [
       { name: "JavaScript", Icon: SiJavascript, color: "#c9a800" },
       { name: "Tailwind CSS", Icon: SiTailwindcss, color: "#06b6d4" },
       { name: "Bootstrap", Icon: SiBootstrap, color: "#7952b3" },
@@ -99,28 +88,49 @@ export const TROPHY_CABINET = [
     ],
   },
   {
+    key: "ai",
+    gear: "armband",
+    gearName: "Captain armband",
+    area: "AI",
+    note: "LLM features people can trust",
+    color: "#ff8a3d",
+    main: [
+      { name: "RAG", Icon: TbFileSearch, color: "#d9601a", usedAt: ["RAG Academic Chatbot"] },
+      { name: "LLM APIs · OpenRouter", Icon: TbBrain, color: "#e0457b", usedAt: ["RYOKAN"] },
+      { name: "ChromaDB", Icon: TbDatabaseSearch, color: "#c48a00", usedAt: ["RAG Academic Chatbot"] },
+    ],
+    extras: [
+      { name: "pandas", Icon: SiPandas, color: "#150458" },
+      { name: "Streamlit", Icon: SiStreamlit, color: "#ff4b4b" },
+    ],
+  },
+  {
     key: "automation",
-    competition: "Automation Trophy",
+    gear: "stopwatch",
+    gearName: "Stopwatch",
+    area: "Automation",
     note: "Turning paper and manual steps into workflows",
     color: "#ff7aa2",
-    cups: [
+    main: [
       { name: "Power Platform", Icon: FaMicrosoft, color: "#742774", usedAt: ["TMMIN QC apps", "Supplier workflow"] },
       { name: "SharePoint", Icon: TbBrandOffice, color: "#038387", usedAt: ["TMMIN"] },
       { name: "Office Scripts", Icon: PiMicrosoftExcelLogoBold, color: "#217346", usedAt: ["TMMIN supplier workflow"] },
     ],
-    medals: [],
+    extras: [],
   },
   {
     key: "infra",
-    competition: "Infra Super Cup",
+    gear: "shinguards",
+    gearName: "Shin guards",
+    area: "Infra & Data",
     note: "Databases, containers and shipping it",
     color: "#3fae49",
-    cups: [
+    main: [
       { name: "PostgreSQL", Icon: SiPostgresql, color: "#336791", usedAt: ["TMMIN", "AHER", "RAG Chatbot", "BEAST"] },
       { name: "Docker", Icon: SiDocker, color: "#2496ed", usedAt: ["BEAST", "Citizen Reporting", "RAG Chatbot"] },
       { name: "Nginx", Icon: SiNginx, color: "#009639", usedAt: ["Citizen Reporting"] },
     ],
-    medals: [
+    extras: [
       { name: "MongoDB", Icon: SiMongodb, color: "#47a248" },
       { name: "MinIO", Icon: SiMinio, color: "#c72e49" },
       { name: "Prometheus", Icon: SiPrometheus, color: "#e6522c" },

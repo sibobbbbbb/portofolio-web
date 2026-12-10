@@ -164,22 +164,14 @@ html {
 .contact-panel .manga-panel { box-shadow: none !important; }
 .contact-panel .manga-panel::before { display: none; }
 
-/* trophy room */
-.trophy-cabinet {
+/* kit bag: a dark canvas sports bag with a stitched seam */
+.kit-bag {
   background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 3px, transparent 3px 26px),
-    linear-gradient(180deg, #7a4a2a, #5c3519);
-}
-.trophy-shelf {
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0 18%, transparent 18% 30%, rgba(255, 255, 255, 0.06) 30% 34%, transparent 34%),
-    radial-gradient(rgba(255, 210, 122, 0.14) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
-    #2b1a10;
-}
-.cup-sparkle { animation: cup-twinkle 0.9s ease-in-out infinite alternate; }
-@keyframes cup-twinkle {
-  from { transform: scale(0.6) rotate(0deg); }
-  to { transform: scale(1.3) rotate(45deg); }
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px),
+    #1d2433;
+  outline: 3px dashed rgba(255, 138, 61, 0.55);
+  outline-offset: -12px;
 }
 
 /* finale: impact frame (inverted, high contrast, radial lines) and sound-effect lettering */

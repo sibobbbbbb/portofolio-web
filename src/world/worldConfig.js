@@ -2,9 +2,7 @@ import { LINEUP } from "../constants/lineup";
 
 // Layout of the "one football match" world.
 // One stadium; the pitch runs along z (own goal at +z, the goal we score in at -z).
-// Scroll position (in pages) drives both the camera and the ball.
-
-export const PAGES = 12;
+// The finale runs on a match clock measured in "pages" (see timeline.js), which drives the camera and the ball.
 
 export const COLORS = {
   orange: "#ff8a3d",
@@ -25,16 +23,9 @@ export const PITCH = { width: 40, length: 64 }; // x by z
 export const GOAL = { width: 7.2, height: 2.6, depth: 2.2 };
 export const BALL_RADIUS = 0.34;
 
-// Camera keyframes. `page` is the scroll position measured in viewport heights.
+// Camera keyframes for the pitch. `page` is the match clock (timeline.page).
 export const CAMERA_KEYS = [
-  { page: 0.0, pos: [3.2, 1.4, 1.6], look: [-1.17, 1.1, 1.01] }, // kick-off: facing the No. 10
-  { page: 0.9, pos: [2, 9, -3], look: [3, 0, 9] }, // follow the kick
-  { page: 1.7, pos: [9, 31, -2], look: [8, 0, 13.5] }, // formation, top down
-  { page: 2.5, pos: [9, 31, -1], look: [8, 0, 14] },
-  { page: 3.3, pos: [0, 8, 4], look: [0, 11.5, 46] }, // season: the scoreboard
-  { page: 6.6, pos: [0, 8.4, 6], look: [0, 11, 46] },
-  { page: 7.5, pos: [8.5, 15.6, 2.6], look: [35.6, 15.6, 0.9] }, // the trophy room, close enough to read
-  { page: 8.6, pos: [8.5, 15.6, 1.6], look: [35.6, 15.6, 0.3] },
+  { page: 8.6, pos: [-4.5, 3.4, 8.5], look: [-10, 1.1, -3] }, // walking out: wide on the No. 8
   { page: 8.95, pos: [-12.4, 2.6, 1.6], look: [-9.5, 1.2, -8.5] }, // the No. 8 gets the ball, far out
   { page: 9.3, pos: [-18.2, 2.0, -7.6], look: [-10.6, 1.4, -6.6] }, // spin pass, side on
   { page: 9.55, pos: [-15.5, 2.8, 2.5], look: [-6, 6.2, -16] }, // from behind the No. 8: the ball climbs
@@ -45,17 +36,9 @@ export const CAMERA_KEYS = [
   { page: 11.0, pos: [5.2, 2.6, -16], look: [2.2, 1.9, -30] }, // final whistle
 ];
 
-// Ball keyframes (same `page` scale). The ball leads the camera through the match.
+// Ball keyframes (same `page` scale).
 export const BALL_KEYS = [
-  { page: 0.0, pos: [0, BALL_RADIUS, 0] },
-  { page: 0.12, pos: [0, BALL_RADIUS, 0] },
-  { page: 0.55, pos: [1.5, 3.2, 5] },
-  { page: 1.0, pos: [3, BALL_RADIUS, 8.5] },
-  { page: 2.5, pos: [3, BALL_RADIUS, 9] },
-  { page: 3.3, pos: [-2.5, BALL_RADIUS, 27] },
-  { page: 6.6, pos: [2.5, BALL_RADIUS, 27] },
-  { page: 7.5, pos: [20, BALL_RADIUS, 2] },
-  { page: 8.6, pos: [20, BALL_RADIUS, -3] },
+  { page: 8.6, pos: [-3, BALL_RADIUS, 3] }, // played out to the No. 8
   { page: 8.9, pos: [-11.72, BALL_RADIUS, -4.47] }, // at the feet of the No. 8, far out
   { page: 9.34, pos: [-11.72, BALL_RADIUS, -4.47] },
   { page: 9.48, pos: [-9.90, 4.4, -9.43] }, // spin pass: climbs steeply...
@@ -115,6 +98,18 @@ export const OVERHEAD = {
   standDone: 10.6,
 };
 
+// The finale on the pitch runs from MATCH.start to MATCH.end on the match clock.
+// `rates` are pages per second, so the overhead kick plays in slow motion.
+export const MATCH = {
+  start: 8.6,
+  end: 11,
+  rates: [
+    { until: 9.8, rate: 0.45 },
+    { until: 10.3, rate: 0.16 },
+    { until: 11, rate: 0.4 },
+  ],
+};
+
 // Page where the ball crosses the line: the GOAL! burst pops after this
 export const GOAL_PAGE = 10.4;
 
@@ -123,12 +118,6 @@ export const SFX = [
   { text: "SPIN PASS!!", from: 9.26, to: 9.62, side: "left" },
   { text: "OVERHEAD KICK!!", from: 9.94, to: 10.24, side: "right" },
 ];
-
-// Scroll page where each experience card is centred (same order as EXPERIENCES)
-export const JOB_PAGES = [3.6, 4.35, 5.1, 5.85, 6.6];
-
-// Short names for the scoreboard (same order as EXPERIENCES)
-export const JOB_SHORT = ["TMMIN", "AKHDANI", "GDGoC ITB", "GIM ITB", "BEAST"];
 
 // The 4-3-3: every player is one project, every line one kind of work. Own goal is at +z.
 // Spots are listed left to right inside each line (the team attacks towards -z, so left is -x).
@@ -142,6 +131,7 @@ const LINE_TAG = { FW: "AI", MF: "PRODUCT", DF: "BACKEND", GK: "QUALITY" };
 
 export const FORMATION = LINEUP.flatMap((line) =>
   line.players.map((p, i) => ({
+    key: line.key,
     number: p.number,
     pos: p.pos,
     line: LINE_TAG[line.key],

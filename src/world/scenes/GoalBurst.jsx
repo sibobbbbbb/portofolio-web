@@ -1,8 +1,9 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard, useScroll } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
-import { COLORS, GOAL_PAGE, PAGES } from "../worldConfig";
+import { timeline } from "../timeline";
+import { COLORS, GOAL_PAGE } from "../worldConfig";
 import { canvasTexture } from "../textures";
 
 // Manga impact burst with "GOAL!" that pops when the ball hits the net
@@ -44,11 +45,10 @@ function makeBurstTexture() {
 
 export default function GoalBurst() {
   const ref = useRef();
-  const scroll = useScroll();
   const map = useMemo(makeBurstTexture, []);
 
   useFrame((state) => {
-    const page = scroll.offset * (PAGES - 1);
+    const page = timeline.page;
     const t = THREE.MathUtils.clamp((page - GOAL_PAGE) / 0.12, 0, 1);
     // ease out back: overshoot, then settle
     const c = 2.2;

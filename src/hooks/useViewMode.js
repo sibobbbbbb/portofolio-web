@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 
 const KEY = "portfolio-view";
 
+// The dressing room works with taps, so tablets get 3D by default; phones can opt in.
+const wideEnough = () => window.matchMedia("(min-width: 768px)").matches;
+
 function supports3D() {
   if (typeof window === "undefined") return false;
-  const wide = window.matchMedia("(min-width: 1024px)").matches;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let webgl = false;
   try {
@@ -13,7 +15,7 @@ function supports3D() {
   } catch {
     webgl = false;
   }
-  return wide && !reduced && webgl;
+  return !reduced && webgl;
 }
 
 // Chooses between the 3D world and the classic 2D site.
@@ -23,7 +25,7 @@ export default function useViewMode() {
   const [mode, setMode] = useState(() => {
     const param = new URLSearchParams(window.location.search).get("view");
     const saved = window.localStorage.getItem(KEY);
-    const wanted = param || saved || "3d";
+    const wanted = param || saved || (wideEnough() ? "3d" : "2d");
     return wanted === "3d" && capable ? "3d" : "2d";
   });
 

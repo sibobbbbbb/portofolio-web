@@ -15,6 +15,6 @@ export { WEB_APP_PROJECTS, MOBILE_APP_PROJECTS, DESKTOP_APP_PROJECTS };
 export { PROFILE, HERO_CONTENT } from "./profile";
 export { EXPERIENCES } from "./experiences";
 export { SOCIAL_LINKS } from "./navbar";
-export { TROPHY_CABINET } from "./techStack";
+export { KIT_BAG } from "./techStack";
 export { LINEUP, BENCH } from "./lineup";
 export { EMAILJS_CONFIG } from "./contact";
