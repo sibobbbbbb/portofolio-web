@@ -1,17 +1,18 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { CAMERA_KEYS } from "../worldConfig";
+import { CAMERA_KEYS, FREE_KICK } from "../worldConfig";
 import { SPOTS } from "../hub";
 import { timeline } from "../timeline";
 import { makePath, sampleAt } from "../path";
 
 /*
-  In the dressing room the camera glides to the chosen spot; on the pitch it follows the finale's keyframes.
+  In the dressing room the camera glides to the chosen spot; on the pitch it follows the finale's keyframes,
+  then settles behind the ball for the free kick.
   `panel` says where the HTML panel sits ("right", "bottom" or null): the picture is shifted so
   the subject stays in the free part of the screen. Narrow screens pull the camera back to fit.
 */
-export default function CameraRig({ spot, panel }) {
+export default function CameraRig({ spot, panel, freeKick = false }) {
   const posCurve = useMemo(() => makePath(CAMERA_KEYS, "pos"), []);
   const lookCurve = useMemo(() => makePath(CAMERA_KEYS, "look"), []);
   const look = useRef(new THREE.Vector3(...SPOTS.hub.look));
@@ -25,7 +26,11 @@ export default function CameraRig({ spot, panel }) {
     const pitch = spot === "pitch";
     const aspect = size.width / size.height;
 
-    if (pitch) {
+    if (pitch && freeKick) {
+      // behind the ball for the visitor's free kick
+      targetPos.set(...FREE_KICK.camera.pos);
+      targetLook.set(...FREE_KICK.camera.look);
+    } else if (pitch) {
       sampleAt(CAMERA_KEYS, posCurve, timeline.page, targetPos);
       sampleAt(CAMERA_KEYS, lookCurve, timeline.page, targetLook);
     } else {

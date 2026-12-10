@@ -259,18 +259,123 @@ function ClubsPanel({ club, setClub }) {
   );
 }
 
-function PostMatch({ onReplay }) {
-  return (
-    <div className="contact-panel">
-      <div className="flex items-center justify-between gap-2">
-        <Tag>Final Whistle</Tag>
-        <button onClick={onReplay} className="border-2 border-[#111] bg-[#ffd27a] px-2 py-0.5 text-xs font-bold transition hover:-translate-y-0.5">
-          ↺ Replay the goal
-        </button>
+const GITHUB = SOCIAL_LINKS.find((l) => l.label === "Github");
+const LINKEDIN = SOCIAL_LINKS.find((l) => l.label === "LinkedIn");
+
+const SmallButton = ({ onClick, children, className = "" }) => (
+  <button onClick={onClick} className={`border-2 border-[#111] px-2 py-0.5 text-xs font-bold transition hover:-translate-y-0.5 ${className}`}>
+    {children}
+  </button>
+);
+
+const LinkOut = ({ link, text }) => (
+  <a href={link.href} target="_blank" rel="noopener noreferrer" className="manga-button inline-flex items-center gap-2 text-base">
+    <link.Icon aria-hidden="true" /> {text}
+  </a>
+);
+
+// What a target in the goal opens. "menu" lists all of them, for anyone who skips the game.
+function Reward({ reward, setReward, onReplay }) {
+  const body = {
+    github: (
+      <>
+        <Heading className="mt-3">Top bins: GitHub</Heading>
+        <p className="mt-2 text-sm text-[#2a2a2a]">The code behind the projects on the tactics board, and more.</p>
+        <div className="mt-4">
+          <LinkOut link={GITHUB} text="Open my GitHub" />
+        </div>
+      </>
+    ),
+    linkedin: (
+      <>
+        <Heading className="mt-3">Top bins: LinkedIn</Heading>
+        <p className="mt-2 text-sm text-[#2a2a2a]">Connect with me, or send a message there.</p>
+        <div className="mt-4">
+          <LinkOut link={LINKEDIN} text="Open my LinkedIn" />
+        </div>
+      </>
+    ),
+    cv: (
+      <>
+        <Heading className="mt-3">Low and hard: my CV</Heading>
+        <p className="mt-2 text-sm text-[#2a2a2a]">Two versions, depending on the role.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {PROFILE.cvs.map((cv, i) => (
+            <a key={cv.href} href={cv.href} target="_blank" rel="noopener noreferrer" className={`manga-button text-base ${i ? "manga-button-alt" : ""}`}>
+              {cv.label}
+            </a>
+          ))}
+        </div>
+      </>
+    ),
+    contact: (
+      <div className="contact-panel">
+        <Heading className="mt-3">Post-match interview</Heading>
+        <p className="mt-1 text-sm text-[#2a2a2a]">Got a question for the player? The mic is yours.</p>
+        <Contact />
       </div>
-      <Heading className="mt-3">Post-match interview</Heading>
-      <p className="mt-1 text-sm text-[#2a2a2a]">Got a question for the player? The mic is yours.</p>
-      <Contact />
+    ),
+    menu: (
+      <>
+        <Heading className="mt-3">No time for a free kick?</Heading>
+        <p className="mt-2 text-sm text-[#2a2a2a]">Everything in the goal, one tap away.</p>
+        <div className="mt-4 flex flex-col gap-2">
+          <SmallButton onClick={() => setReward("contact")} className="bg-[#ff8a3d] py-1.5 text-sm">
+            ✉ Contact me
+          </SmallButton>
+          <SmallButton onClick={() => setReward("cv")} className="bg-[#ff7aa2] py-1.5 text-sm">
+            CV (SWE / AI)
+          </SmallButton>
+          <a href={GITHUB.href} target="_blank" rel="noopener noreferrer" className="border-2 border-[#111] bg-[#ffd27a] px-2 py-1.5 text-center text-sm font-bold">
+            GitHub ↗
+          </a>
+          <a href={LINKEDIN.href} target="_blank" rel="noopener noreferrer" className="border-2 border-[#111] bg-[#7cc4ff] px-2 py-1.5 text-center text-sm font-bold">
+            LinkedIn ↗
+          </a>
+        </div>
+      </>
+    ),
+  }[reward];
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tag>{reward === "menu" ? "Final Whistle" : "GOAL!!"}</Tag>
+        <span className="flex gap-1.5">
+          <SmallButton onClick={() => setReward(null)} className="bg-[#fffaf0]">
+            ⚽ Shoot again
+          </SmallButton>
+          <SmallButton onClick={onReplay} className="bg-[#ffd27a]">
+            ↺ Replay the goal
+          </SmallButton>
+        </span>
+      </div>
+      {body}
+    </>
+  );
+}
+
+// Your turn: how to take the free kick, plus the last attempt's verdict
+function FreeKickHint({ shot, onSkip, onReplay }) {
+  const verdict = shot && (shot.kind === "goal" ? "GOAL! But it missed the targets. Aim for a ring." : "Wide! Have another go.");
+  return (
+    <div className="pointer-events-none fixed inset-x-2 top-20 z-20 flex justify-center sm:top-24">
+      <div className="manga-panel pointer-events-auto max-w-md px-4 py-3 text-center text-[#111]">
+        <Tag>Your free kick</Tag>
+        <p className="mt-2 text-sm font-semibold">Hold to aim at a ring in the goal, let go to shoot. Every ring opens something.</p>
+        {verdict && (
+          <p key={shot.at} className="mt-1 text-sm font-extrabold text-[#d9601a]" aria-live="polite">
+            {verdict}
+          </p>
+        )}
+        <div className="mt-2 flex justify-center gap-2">
+          <SmallButton onClick={onSkip} className="bg-[#fffaf0]">
+            Skip the game →
+          </SmallButton>
+          <SmallButton onClick={onReplay} className="bg-[#ffd27a]">
+            ↺ Replay the goal
+          </SmallButton>
+        </div>
+      </div>
     </div>
   );
 }
@@ -298,14 +403,18 @@ export function Dock({ spot, go, wide }) {
   );
 }
 
-export default function HubOverlay({ spot, go, wide, gear, setGear, club, setClub, filter, setFilter, onSelect, ended, onReplay, onSkip }) {
+export default function HubOverlay(props) {
+  const { spot, go, wide, gear, setGear, club, setClub, filter, setFilter, onSelect, ended, onReplay, onSkip, reward, setReward, shot } = props;
   const back = () => go("hub");
   if (spot === "pitch") {
-    return ended ? (
-      <Panel wide={wide} onBack={back} label="Post-match interview">
-        <PostMatch onReplay={onReplay} />
-      </Panel>
-    ) : (
+    if (ended && reward)
+      return (
+        <Panel wide={wide} onBack={back} label="After the match">
+          <Reward reward={reward} setReward={setReward} onReplay={onReplay} />
+        </Panel>
+      );
+    if (ended) return <FreeKickHint shot={shot} onSkip={() => setReward("menu")} onReplay={onReplay} />;
+    return (
       <button
         onClick={onSkip}
         className="fixed right-6 top-24 z-20 border-2 border-[#111] bg-[#fffaf0] px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0_#111] transition hover:bg-[#ff8a3d]"
