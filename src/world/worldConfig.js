@@ -142,3 +142,19 @@ export const FORMATION = LINEUP.flatMap((line) =>
   }))
 );
 
+
+// The free kick mini-game after the finale: the visitor aims at four targets in the goal.
+// The goal mouth is the plane z = FREE_KICK.lineZ (the goal we score in stands at z = -PITCH.length / 2).
+export const FREE_KICK = {
+  spot: [0, BALL_RADIUS, -24.5],
+  camera: { pos: [0, 1.6, -20.4], look: [0, 1.3, -32] },
+  lineZ: -PITCH.length / 2 - 0.05,
+  flight: 0.75, // seconds from boot to goal line
+  radius: 0.55, // target ring size
+  targets: [
+    { key: "github", label: "GITHUB", x: -2.4, y: 1.8, color: "#ffd27a" },
+    { key: "linkedin", label: "LINKEDIN", x: 2.4, y: 1.8, color: "#7cc4ff" },
+    { key: "cv", label: "CV", x: -2.4, y: 0.72, color: "#ff7aa2" },
+    { key: "contact", label: "CONTACT", x: 2.4, y: 0.72, color: "#ff8a3d" },
+  ],
+};

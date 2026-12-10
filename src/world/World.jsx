@@ -15,6 +15,7 @@ import Ball from "./scenes/Ball";
 import Protagonist from "./scenes/Protagonist";
 import OverheadStriker from "./scenes/OverheadStriker";
 import GoalBurst from "./scenes/GoalBurst";
+import FreeKick from "./scenes/FreeKick";
 import LockerRoom from "./locker/LockerRoom";
 import HubOverlay, { Dock } from "./HubOverlay";
 
@@ -89,6 +90,9 @@ export default function World({ onSwitch2D }) {
   const [filter, setFilter] = useState("ALL");
   const [run, setRun] = useState(0);
   const [ended, setEnded] = useState(false);
+  // free kick: `reward` is what the panel shows (a hit target's key, or "menu"); `shot` the last near miss
+  const [reward, setReward] = useState(null);
+  const [shot, setShot] = useState(null);
   const spotRef = useRef(spot);
   const bar = useRef();
   const lines = useRef();
@@ -110,6 +114,8 @@ export default function World({ onSwitch2D }) {
     setFading(true);
     window.setTimeout(() => {
       setEnded(false);
+      setReward(null);
+      setShot(null);
       setRun((r) => r + 1);
       setSpot(next);
       if (next === "pitch") sfx("whistle");
@@ -146,17 +152,25 @@ export default function World({ onSwitch2D }) {
     setFading(true);
     window.setTimeout(() => {
       setEnded(false);
+      setReward(null);
+      setShot(null);
       setRun((r) => r + 1);
       window.setTimeout(() => setFading(false), 120);
     }, FADE_MS);
   };
+  const onShot = useCallback((result) => {
+    if (result.kind === "target") {
+      setShot(null);
+      setReward(result.key);
+    } else setShot({ kind: result.kind, at: Date.now() });
+  }, []);
   const skip = () => {
     timeline.page = MATCH.end - 0.001;
   };
 
   const pitch = spot === "pitch";
   // where the HTML panel sits, so the camera can frame around it (the hub card on desktop sits low on the left, over the floor)
-  const panel = (pitch && !ended) || (spot === "hub" && wide) ? null : wide ? "right" : "bottom";
+  const panel = (pitch && !reward) || (spot === "hub" && wide) ? null : wide ? "right" : "bottom";
 
   return (
     <div className="fixed inset-0 bg-[#1d2433]">
@@ -169,7 +183,7 @@ export default function World({ onSwitch2D }) {
         onPointerMissed={() => (document.body.style.cursor = "")}
       >
         <Suspense fallback={null}>
-          <CameraRig spot={spot} panel={panel} />
+          <CameraRig spot={spot} panel={panel} freeKick={ended} />
           <MatchClock playing={pitch} run={run} onEnd={() => setEnded(true)} />
           <group visible={!pitch}>
             <LockerRoom
@@ -185,10 +199,15 @@ export default function World({ onSwitch2D }) {
           </group>
           <group visible={pitch}>
             <Stadium />
-            <Protagonist mode="pass" />
-            <OverheadStriker />
-            <Ball fx={fx} />
-            <GoalBurst />
+            <group visible={!ended}>
+              <Protagonist mode="pass" />
+              <OverheadStriker />
+              <Ball fx={fx} />
+              <GoalBurst />
+            </group>
+            <group visible={ended}>
+              <FreeKick active={pitch && ended && !reward} onResult={onShot} />
+            </group>
           </group>
           <DomFx barRef={bar} linesRef={lines} impactRef={impact} sfxRefs={sfxEls} fx={fx} />
         </Suspense>
@@ -265,6 +284,12 @@ export default function World({ onSwitch2D }) {
         ended={ended}
         onReplay={replay}
         onSkip={skip}
+        reward={reward}
+        setReward={(r) => {
+          setShot(null);
+          setReward(r);
+        }}
+        shot={shot}
       />
       <Dock spot={spot} go={go} wide={wide} />
 
