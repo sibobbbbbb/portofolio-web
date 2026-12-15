@@ -1,6 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
+import { Html, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { ToonMesh } from "../toon";
 import { canvasTexture } from "../textures";
@@ -11,6 +11,8 @@ import { PROFILE } from "../../constants";
 import Jersey from "./Jersey";
 import useSpin from "./useSpin";
 import useHotspot from "./useHotspot";
+import { LOCKER_FACTS } from "./facts";
+import { sfx } from "../../audio/sound";
 
 const WALL = "#f2e4c8";
 const DADO = "#1d2433";
@@ -111,8 +113,23 @@ function Shell() {
   );
 }
 
-function Locker({ x, number, children, open = false }) {
+// A team-mate's locker. With a `fact`, a tap swings the door open and shows what is inside.
+function Locker({ x, number, children, open = false, fact, enabled = false }) {
   const z = PLACES.lockers.z + 0.3;
+  const [opened, setOpened] = useState(false);
+  const door = useRef();
+  const { handlers, lift } = useHotspot(() => {
+    setOpened((o) => !o);
+    sfx("click");
+  }, { enabled: enabled && !!fact });
+  useEffect(() => {
+    if (!enabled) setOpened(false);
+  }, [enabled]);
+  useFrame((_, delta) => {
+    if (!door.current) return;
+    const target = opened ? -1.9 : -lift.current * 0.12;
+    door.current.rotation.y = THREE.MathUtils.lerp(door.current.rotation.y, target, 1 - Math.exp(-delta * 9));
+  });
   return (
     <group position={[x, 0, z]}>
       {/* plinth */}
@@ -144,21 +161,43 @@ function Locker({ x, number, children, open = false }) {
           </group>
         </group>
       ) : (
-        <group position={[0, 1.24, 0]}>
-          <ToonMesh color={METAL} outline={0.02}>
-            <boxGeometry args={[0.84, 2.2, 0.56]} />
+        <group position={[0, 1.24, 0]} {...handlers}>
+          {/* dark inside, seen when the door swings open */}
+          <ToonMesh color="#151a26" outline={0.02}>
+            <boxGeometry args={[0.84, 2.2, 0.5]} />
           </ToonMesh>
-          {/* vents and handle on the door */}
-          {[0.78, 0.7, 0.62].map((y) => (
-            <mesh key={y} position={[0, y, 0.285]}>
-              <boxGeometry args={[0.46, 0.025, 0.01]} />
-              <meshBasicMaterial color="#1b2230" />
-            </mesh>
-          ))}
-          <mesh position={[0.3, 0, 0.29]}>
-            <boxGeometry args={[0.04, 0.2, 0.02]} />
-            <meshBasicMaterial color="#d9dde3" />
-          </mesh>
+          {fact && (
+            <ToonMesh position={[0, -0.85, 0.05]} color="#ffffff" outline={0.015}>
+              <sphereGeometry args={[0.15, 16, 12]} />
+            </ToonMesh>
+          )}
+          {/* the door, hinged on its left edge */}
+          <group ref={door} position={[-0.42, 0, 0.265]}>
+            <group position={[0.42, 0, 0]}>
+              <ToonMesh color={METAL} outline={0.02}>
+                <boxGeometry args={[0.84, 2.2, 0.04]} />
+              </ToonMesh>
+              {/* vents and handle */}
+              {[0.78, 0.7, 0.62].map((y) => (
+                <mesh key={y} position={[0, y, 0.025]}>
+                  <boxGeometry args={[0.46, 0.025, 0.01]} />
+                  <meshBasicMaterial color="#1b2230" />
+                </mesh>
+              ))}
+              <mesh position={[0.3, 0, 0.03]}>
+                <boxGeometry args={[0.04, 0.2, 0.02]} />
+                <meshBasicMaterial color="#d9dde3" />
+              </mesh>
+            </group>
+          </group>
+          {opened && fact && (
+            <Html position={[0.1, 0.35, 0.45]} center zIndexRange={[25, 0]}>
+              <div className="w-44 border-2 border-[#111] bg-[#fffaf0] p-2 text-left text-[#111] shadow-[3px_3px_0_#ff8a3d]">
+                <p className="manga-display text-sm tracking-wide text-[#d9601a]">{fact.title}</p>
+                <p className="text-[11px] font-semibold leading-snug">{fact.text}</p>
+              </div>
+            </Html>
+          )}
         </group>
       )}
       {/* number plate */}
@@ -286,11 +325,23 @@ function TunnelDoor({ spot, go }) {
   );
 }
 
-export default function Room({ spot, go }) {
+// `night` dims the room to a stadium-at-night mood; `flash` (0..1) pops the lights white for the whistle
+export default function Room({ spot, go, night = false, flash }) {
+  const hemi = useRef();
+  const sun = useRef();
+  const neon = useRef();
+  useFrame((_, delta) => {
+    const k = 1 - Math.exp(-delta * 4);
+    const f = flash?.current ?? 0;
+    if (hemi.current) hemi.current.intensity = THREE.MathUtils.lerp(hemi.current.intensity, (night ? 0.45 : 1.25) + f * 1.5, k);
+    if (sun.current) sun.current.intensity = THREE.MathUtils.lerp(sun.current.intensity, (night ? 0.35 : 1.5) + f, k);
+    if (neon.current) neon.current.intensity = THREE.MathUtils.lerp(neon.current.intensity, night ? 9 : 0, k);
+  });
   return (
     <group>
-      <hemisphereLight args={["#fff4e0", "#5a6578", 1.25]} />
+      <hemisphereLight ref={hemi} args={["#fff4e0", "#5a6578", 1.25]} />
       <directionalLight
+        ref={sun}
         position={[3, 6.5, 6]}
         intensity={1.5}
         castShadow
@@ -302,11 +353,14 @@ export default function Room({ spot, go }) {
         shadow-bias={-0.0004}
       />
       <pointLight position={[5.6, 1.6, -2.55]} color="#ffd9a0" intensity={4} distance={6} />
+      {/* orange glow over the lockers at night */}
+      <pointLight ref={neon} position={[0, 3.3, -3.2]} color="#ff8a3d" intensity={0} distance={9} />
 
       <Shell />
-      {[-1.8, -0.9, 0.9, 1.8].map((x, i) => (
-        <Locker key={x} x={x} number={[4, 8, 9, 1][i]} />
-      ))}
+      {[-1.8, -0.9, 0.9, 1.8].map((x, i) => {
+        const number = [4, 8, 9, 1][i];
+        return <Locker key={x} x={x} number={number} fact={LOCKER_FACTS[number]} enabled={spot === "hub"} />;
+      })}
       <MyLocker spot={spot} go={go} />
       <Bench />
       <TunnelDoor spot={spot} go={go} />
