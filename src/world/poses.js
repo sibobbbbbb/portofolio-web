@@ -10,8 +10,9 @@ export function rest(rig) {
   for (const k of ["hips", "torso", "head", "armL", "armR", "foreL", "foreR", "thighL", "thighR", "shinL", "shinR"]) {
     rig[k].rotation.set(0, 0, 0);
   }
-  rig.armL.rotation.z = 0.12;
-  rig.armR.rotation.z = -0.12;
+  // arms hang close to the body (the anime body's shoulders flare a little on their own)
+  rig.armL.rotation.z = 0.03;
+  rig.armR.rotation.z = -0.03;
   rig.root.position.set(0, 0, 0);
   rig.root.rotation.set(0, 0, 0);
 }
@@ -22,8 +23,8 @@ export function idle(rig, t, amount = 1) {
   rig.torso.rotation.x += 0.03 * b * amount;
   rig.head.rotation.x += -0.03 * b * amount;
   rig.head.rotation.y += Math.sin(t * 0.7) * 0.15 * amount;
-  rig.armL.rotation.z += (0.05 + 0.03 * b) * amount;
-  rig.armR.rotation.z -= (0.05 + 0.03 * b) * amount;
+  rig.armL.rotation.z += (0.02 + 0.02 * b) * amount;
+  rig.armR.rotation.z -= (0.02 + 0.02 * b) * amount;
   rig.foreL.rotation.x -= 0.25 * amount;
   rig.foreR.rotation.x -= 0.25 * amount;
   rig.root.position.y += Math.abs(Math.sin(t * 1.1)) * 0.015 * amount;
@@ -57,12 +58,12 @@ export function kick(rig, wind, strike) {
   rig.torso.rotation.x += 0.12 * back - 0.3 * strike;
   rig.torso.rotation.y += 0.3 * back - 0.4 * strike;
   // balance arm (left) opens a little and leads forward on the strike; the right arm swings back
-  rig.armL.rotation.z += 0.5 * wind;
-  rig.armR.rotation.z -= 0.28 * wind;
-  rig.armL.rotation.x += 0.35 * back - 0.75 * strike;
-  rig.armR.rotation.x += -0.3 * back + 0.55 * strike;
-  rig.foreL.rotation.x += -0.55 * wind;
-  rig.foreR.rotation.x += -0.4 * wind;
+  rig.armL.rotation.z += 0.2 * wind;
+  rig.armR.rotation.z -= 0.08 * wind;
+  rig.armL.rotation.x += 0.4 * back - 0.8 * strike;
+  rig.armR.rotation.x += -0.35 * back + 0.6 * strike;
+  rig.foreL.rotation.x += -0.8 * wind;
+  rig.foreR.rotation.x += -0.7 * wind;
   rig.head.rotation.x += 0.15 * back + 0.1 * strike;
   rig.root.position.y += -0.06 * back + 0.05 * strike;
 }
@@ -109,15 +110,17 @@ export function overhead(rig, load, flip, strike, fall, recover = 0) {
   rig.thighR.rotation.x += lerp(0.5 * air, -2.3, strike) * (1 - fall) * k;
   rig.shinR.rotation.x += lerp(1.5 * air, 0.05, strike) * (1 - fall) * k;
   // arms thrown out for balance, chest open to the sky
-  rig.armL.rotation.z += 1.35 * air * k;
-  rig.armR.rotation.z -= 1.35 * air * k;
-  rig.armL.rotation.x += 0.5 * air * k;
-  rig.armR.rotation.x += 0.5 * air * k;
+  rig.armL.rotation.z += 0.7 * air * k;
+  rig.armR.rotation.z -= 0.7 * air * k;
+  rig.armL.rotation.x += -0.6 * air * k;
+  rig.armR.rotation.x += -0.6 * air * k;
+  rig.foreL.rotation.x += -0.7 * air * k;
+  rig.foreR.rotation.x += -0.7 * air * k;
   rig.torso.rotation.x += -0.25 * air * k;
   rig.head.rotation.x += 0.45 * air * k;
   // landing: arms down to cushion, knees up
-  rig.armL.rotation.z += 0.6 * fall * k;
-  rig.armR.rotation.z -= 0.6 * fall * k;
+  rig.armL.rotation.z += 0.2 * fall * k;
+  rig.armR.rotation.z -= 0.2 * fall * k;
   rig.thighL.rotation.x += -0.9 * fall * k;
   rig.thighR.rotation.x += -0.6 * fall * k;
   rig.shinL.rotation.x += 1.0 * fall * k;
