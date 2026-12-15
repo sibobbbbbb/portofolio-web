@@ -43,7 +43,7 @@ export default function OverheadStriker() {
     r.root.position.z = -HIP * Math.sin(theta) - 0.4 * fall * (1 - up);
 
     if (load === 0) idle(r, t, 1);
-    overhead(r, load, flip, strike, fall * (1 - up));
+    overhead(r, load, flip, strike, fall, up);
 
     let face = load > 0.2 && fall < 0.5 ? "shout" : "focus";
     let targetTurn = O.rotation;
