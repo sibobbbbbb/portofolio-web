@@ -1,13 +1,16 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import { Suspense, forwardRef, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { COLORS } from "../worldConfig";
 import { faceTexture, numberTexture } from "../textures";
 import { Toon } from "../toon";
 import { Outlines } from "@react-three/drei";
+import AnimeModel from "./AnimeModel";
 
 // Original anime-style footballer, about 2 units tall, facing local +z.
 // Built from simple shapes with real joints so it can run, kick and celebrate.
 // The ref exposes the joints plus setExpression("focus" | "shout" | "happy").
+// With `model`, the shapes stay hidden and only steer the generated anime body (see AnimeModel):
+// call sync() after posing each frame, and read footR for where the right boot is.
 
 const HAIR = "#1c1d2b";
 
@@ -74,7 +77,7 @@ function Hair({ spikes = 11 }) {
 }
 
 const Player = forwardRef(function Player(
-  { kit = COLORS.kit, number = 10, expression = "focus", iris, captain = false, detail = true, ...props },
+  { kit = COLORS.kit, number = 10, expression = "focus", iris, captain = false, detail = true, model = false, ...props },
   ref
 ) {
   const j = {
@@ -91,7 +94,9 @@ const Player = forwardRef(function Player(
     shinL: useRef(),
     shinR: useRef(),
     face: useRef(),
+    footR: useRef(),
   };
+  const body = useRef();
   const faces = useMemo(
     () => ({
       focus: faceTexture("focus", iris),
@@ -101,8 +106,15 @@ const Player = forwardRef(function Player(
     [iris]
   );
 
-  useImperativeHandle(ref, () => ({
-    ...Object.fromEntries(Object.entries(j).map(([k, r]) => [k, r.current])),
+  useImperativeHandle(ref, () => {
+    const joints = Object.fromEntries(Object.entries(j).map(([k, r]) => [k, r.current]));
+    return {
+    ...joints,
+    // the anime body's boot when it is loaded, otherwise the shapes' boot
+    get footR() {
+      return body.current?.footR ?? j.footR.current;
+    },
+    sync: () => body.current?.sync(joints),
     setExpression: (e) => {
       const mat = j.face.current?.material;
       if (mat && faces[e] && mat.map !== faces[e]) {
@@ -110,7 +122,8 @@ const Player = forwardRef(function Player(
         mat.needsUpdate = true;
       }
     },
-  }));
+    };
+  });
 
   const leg = (side, thigh, shin) => (
     <group ref={thigh} position={[side * 0.11, -0.08, 0]}>
@@ -128,6 +141,7 @@ const Player = forwardRef(function Player(
         <Part color="#15151c" position={[0, -0.42, 0.05]}>
           <boxGeometry args={[0.13, 0.09, 0.27]} />
         </Part>
+        {side < 0 && <object3D ref={j.footR} position={[0, -0.44, 0.08]} />}
       </group>
     </group>
   );
@@ -153,7 +167,12 @@ const Player = forwardRef(function Player(
 
   return (
     <group {...props}>
-      <group ref={j.root}>
+      {model && (
+        <Suspense fallback={null}>
+          <AnimeModel ref={body} number={number} />
+        </Suspense>
+      )}
+      <group ref={j.root} visible={!model}>
         <group ref={j.hips} position={[0, 0.95, 0]}>
           {/* shorts */}
           <Part color={COLORS.shorts} position={[0, -0.03, 0]}>

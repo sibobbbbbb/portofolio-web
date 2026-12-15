@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { timeline } from "../timeline";
@@ -18,7 +18,6 @@ const HIP = 0.95; // hip height of the rig
 export default function OverheadStriker() {
   const rig = useRef();
   const turn = useRef(O.rotation);
-  const footLocal = useMemo(() => new THREE.Vector3(0, -0.44, 0.08), []);
 
   useFrame((state, delta) => {
     const r = rig.current;
@@ -60,14 +59,15 @@ export default function OverheadStriker() {
 
     // share the boot position so the ball meets it exactly at contact
     r.root.updateWorldMatrix(true, true);
-    r.shinR.localToWorld(finale.foot.copy(footLocal));
+    r.sync();
+    r.footR.getWorldPosition(finale.foot);
     const d = page - O.contact;
     finale.stick = THREE.MathUtils.clamp(1 - Math.abs(d) / (d < 0 ? 0.06 : 0.025), 0, 1);
   });
 
   return (
     <group position={O.position}>
-      <Player ref={rig} captain number={10} expression="focus" iris="#6b3a1c" />
+      <Player ref={rig} captain number={10} expression="focus" iris="#6b3a1c" model />
     </group>
   );
 }
