@@ -10,12 +10,12 @@ export const PLACES = {
   bag: [1.7, 0.47, -2.5], // the kit bag on the bench
   board: [-4.3, 2.0, -4.32], // tactics board on the back wall, left
   clubs: [4.3, 2.05, -4.36], // framed club jerseys on the back wall, right
-  door: [6.5, 0, 1.2], // tunnel door in the right wall
+  door: [6.5, 0, -2.55], // tunnel door in the right wall
 };
 
 // Camera for every spot (desktop framing; CameraRig widens it on narrow screens)
 export const SPOTS = {
-  hub: { pos: [0, 2.6, 9.6], look: [0, 1.6, -1.5], label: "Dressing room" },
+  hub: { pos: [0, 2.3, 7.3], look: [0, 1.55, -1.8], label: "Dressing room" },
   locker: { pos: [0, 1.7, 0.3], look: [0, 1.5, -4.2], label: "Locker No. 10" },
   kitbag: { pos: [1.7, 1.6, 1.6], look: [1.7, 1.25, -2.4], label: "Kit bag" },
   tactics: { pos: [-4.3, 2.1, 0.4], look: [-4.3, 2.05, -4.3], label: "Tactics board" },
