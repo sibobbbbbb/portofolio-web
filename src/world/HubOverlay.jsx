@@ -57,6 +57,9 @@ function HubIntro() {
         Look around before the match: my locker, my kit bag, the tactics board and the clubs I have played for. Click anything in the
         room, or pick a spot below. When you are ready, the tunnel leads out to the pitch.
       </p>
+      <p className="mt-2 text-xs font-bold text-[#d9601a]">
+        Also try: juggle the ball, open the other lockers, blow the whistle, flip the light switch.
+      </p>
     </>
   );
 }

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { COLORS, GOAL, PITCH } from "../worldConfig";
+import { COLORS, GOAL, GOAL_PAGE, PITCH } from "../worldConfig";
+import { timeline } from "../timeline";
 import { canvasTexture } from "../textures";
 import { Ink, Toon, ToonMesh } from "../toon";
 
@@ -180,8 +182,45 @@ const TIER_D = 2.3;
 const CROWD_COLORS = ["#ff8a3d", "#7cc4ff", "#fffaf0", "#ff7aa2", "#ffd166", "#1d2433", "#ff8a3d", "#fffaf0"];
 
 // One stand: front edge at local z = 0, rising away from the pitch towards +z
+// Pitch-side boards: original slogans only, no real sponsors
+const BOARD_LINES = ["FARHAN FC", "BUILD · SHIP · SCORE", "No. 10", "BACKEND & AI", "READ THE GAME", "FARHAN FC", "MADE IN BANDUNG"];
+const BOARD_COLORS = [COLORS.orange, "#1d2433", "#7cc4ff", "#1d2433", COLORS.orange, "#1d2433", "#3fae49"];
+let boardTexture;
+function adBoardTexture() {
+  if (boardTexture) return boardTexture;
+  boardTexture = canvasTexture(4096, 128, (ctx, w, h) => {
+    const seg = w / BOARD_LINES.length;
+    BOARD_LINES.forEach((line, i) => {
+      ctx.fillStyle = BOARD_COLORS[i];
+      ctx.fillRect(i * seg, 0, seg, h);
+      ctx.fillStyle = BOARD_COLORS[i] === "#1d2433" ? "#fffaf0" : "#111111";
+      // largest size that still fits the panel
+      let size = 46;
+      ctx.font = `900 ${size}px Inter, sans-serif`;
+      while (ctx.measureText(line).width > seg * 0.86 && size > 16) {
+        size -= 2;
+        ctx.font = `900 ${size}px Inter, sans-serif`;
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(line, i * seg + seg / 2, h / 2 + 2);
+      ctx.fillStyle = "#111";
+      ctx.fillRect(i * seg, 0, 4, h);
+    });
+  });
+  boardTexture.wrapS = THREE.RepeatWrapping;
+  return boardTexture;
+}
+
 function Stand({ length, position, rotationY }) {
   const crowd = useRef();
+  const group = useRef();
+  const board = useMemo(() => {
+    const t = adBoardTexture().clone();
+    t.repeat.set(Math.max(1, Math.round(length / 22)), 1);
+    t.needsUpdate = true;
+    return t;
+  }, [length]);
   const fans = useMemo(() => {
     const rand = seeded(Math.round(length * 100 + rotationY * 1000) || 7);
     const list = [];
@@ -213,9 +252,27 @@ function Stand({ length, position, rotationY }) {
     crowd.current.instanceColor.needsUpdate = true;
   }, [fans]);
 
+  // the crowd bounces, and jumps for joy after the goal
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3() }), []);
+  useFrame((state) => {
+    // skip the work while the pitch is hidden
+    for (let o = group.current; o; o = o.parent) if (!o.visible) return;
+    const t = state.clock.elapsedTime;
+    const party = THREE.MathUtils.smoothstep(timeline.page, GOAL_PAGE, GOAL_PAGE + 0.15);
+    fans.forEach((f, i) => {
+      const phase = f.x * 1.7 + f.z;
+      const hop = Math.max(0, Math.sin(t * (3 + party * 5) + phase)) * (0.06 + party * 0.35);
+      tmp.p.set(f.x, f.y + hop, f.z);
+      tmp.s.set(0.55, f.h, 0.45);
+      tmp.m.compose(tmp.p, tmp.q, tmp.s);
+      crowd.current.setMatrixAt(i, tmp.m);
+    });
+    crowd.current.instanceMatrix.needsUpdate = true;
+  });
+
   const backZ = TIERS * TIER_D;
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group ref={group} position={position} rotation={[0, rotationY, 0]}>
       {Array.from({ length: TIERS }, (_, t) => (
         <ToonMesh
           key={t}
@@ -237,11 +294,47 @@ function Stand({ length, position, rotationY }) {
       <ToonMesh color={COLORS.paper} outline={0.04} position={[0, 0.45, -0.6]}>
         <boxGeometry args={[length, 0.9, 0.2]} />
       </ToonMesh>
+      <mesh position={[0, 0.45, -0.71]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[length - 0.2, 0.8]} />
+        <meshBasicMaterial map={board} toneMapped={false} />
+      </mesh>
+      {/* club flags waving along the top of the stand */}
+      {Array.from({ length: Math.floor(length / 9) }, (_, i) => (
+        <Flag key={i} position={[-length / 2 + 4.5 + i * 9, TIERS * TIER_H + 2.4, backZ - 0.3]} color={i % 2 ? COLORS.orange : "#1d2433"} phase={i} />
+      ))}
       <instancedMesh ref={crowd} args={[null, null, fans.length]} castShadow>
         <boxGeometry />
         <Toon color="#ffffff" />
         <Ink thickness={0.03} />
       </instancedMesh>
+    </group>
+  );
+}
+
+// A flag on a pole, rippling in the wind
+function Flag({ color, phase = 0, ...props }) {
+  const cloth = useRef();
+  const geo = useMemo(() => new THREE.PlaneGeometry(1.6, 1, 10, 4), []);
+  const base = useMemo(() => Float32Array.from(geo.attributes.position.array), [geo]);
+  useFrame((state) => {
+    const pos = geo.attributes.position;
+    const t = state.clock.elapsedTime * 3 + phase;
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3];
+      const k = (x + 0.8) / 1.6; // 0 at the pole, 1 at the free end
+      pos.setZ(i, Math.sin(t + x * 3) * 0.18 * k);
+      pos.setY(i, base[i * 3 + 1] - k * k * 0.08);
+    }
+    pos.needsUpdate = true;
+  });
+  return (
+    <group {...props}>
+      <ToonMesh position={[0, -0.6, 0]} color="#d9dde3" outline={0.02}>
+        <cylinderGeometry args={[0.04, 0.04, 2.6, 6]} />
+      </ToonMesh>
+      <mesh ref={cloth} geometry={geo} position={[0.82, 0.2, 0]}>
+        <meshToonMaterial color={color} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 }

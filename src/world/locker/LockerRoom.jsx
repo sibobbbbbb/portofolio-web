@@ -1,9 +1,12 @@
+import { useRef, useState } from "react";
 import { Html } from "@react-three/drei";
 import { PLACES } from "../hub";
 import Room from "./Room";
 import KitBag from "./KitBag";
 import TacticsBoard from "./TacticsBoard";
 import ClubWall from "./ClubWall";
+import Props from "./Props";
+import Play from "./Play";
 
 // Floating name tags in the hub view, so it is obvious what each thing in the room opens
 const TAGS = [
@@ -29,9 +32,13 @@ function HubTags({ go }) {
 }
 
 export default function LockerRoom({ spot, go, gear, setGear, club, setClub, filter, onSelect }) {
+  const [night, setNight] = useState(false);
+  const flash = useRef(0);
   return (
     <group>
-      <Room spot={spot} go={go} />
+      <Room spot={spot} go={go} night={night} flash={flash} />
+      <Props />
+      <Play enabled={spot === "hub"} night={night} setNight={setNight} flash={flash} />
       <KitBag spot={spot} go={go} gear={gear} setGear={setGear} />
       <TacticsBoard spot={spot} go={go} filter={filter} onSelect={onSelect} />
       <ClubWall spot={spot} go={go} club={club} setClub={setClub} />
