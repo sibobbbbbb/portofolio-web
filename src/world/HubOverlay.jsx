@@ -1,6 +1,8 @@
 import { BENCH, EXPERIENCES, HERO_CONTENT, KIT_BAG, LINEUP, PROFILE, SOCIAL_LINKS } from "../constants";
 import Contact from "../components/Contact";
 import GearIcon from "../components/GearIcon";
+import ScoutingNetwork from "../components/ScoutingNetwork";
+import { useState } from "react";
 import { CLUBS, LINE_COLORS, SPOTS, SPOT_ORDER, seasonOf } from "./hub";
 
 // The readable side of the 3D dressing room: one panel per spot, plus the navigation dock.
@@ -93,10 +95,35 @@ function ProfilePanel() {
   );
 }
 
-function KitBagPanel({ gear, setGear }) {
+// Full-screen scouting network over the dressing room
+function NetworkOverlay({ onClose, onSelect }) {
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#111]/70 p-3 sm:p-8" onClick={onClose}>
+      <div className="w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-2 flex justify-end">
+          <button onClick={onClose} className="border-2 border-[#111] bg-[#fffaf0] px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-[2px_2px_0_#111] hover:bg-[#ff8a3d]">
+            Close ✕
+          </button>
+        </div>
+        <ScoutingNetwork onSelect={onSelect} height={Math.min(640, window.innerHeight - 140)} />
+      </div>
+    </div>
+  );
+}
+
+function KitBagPanel({ gear, setGear, onSelect }) {
   const item = KIT_BAG[gear];
+  const [network, setNetwork] = useState(false);
   return (
     <>
+      <button
+        onClick={() => setNetwork(true)}
+        className="manga-display mb-3 w-full border-[3px] border-[#111] bg-[#1d2433] px-3 py-2 text-left text-lg tracking-wider text-[#fffaf0] shadow-[3px_3px_0_#ff8a3d] transition hover:-translate-y-0.5"
+      >
+        🗺 Open the scouting network
+        <span className="block font-sans text-[11px] font-semibold normal-case tracking-normal text-[#f3e3cf]/80">Which tool went into which project, as a live graph</span>
+      </button>
+      {network && <NetworkOverlay onClose={() => setNetwork(false)} onSelect={onSelect} />}
       <Tag>The Kit Bag · Tech Stack</Tag>
       <Hint>Pick a piece of gear; drag the one in front to turn it.</Hint>
       <div className="mt-3 flex flex-wrap gap-1.5" role="tablist">
@@ -426,7 +453,7 @@ export default function HubOverlay(props) {
   const panels = {
     hub: <HubIntro />,
     locker: <ProfilePanel />,
-    kitbag: <KitBagPanel gear={gear} setGear={setGear} />,
+    kitbag: <KitBagPanel gear={gear} setGear={setGear} onSelect={onSelect} />,
     tactics: <TacticsPanel filter={filter} setFilter={setFilter} onSelect={onSelect} />,
     clubs: <ClubsPanel club={club} setClub={setClub} />,
   };

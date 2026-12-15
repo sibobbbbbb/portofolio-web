@@ -1,8 +1,11 @@
 /* eslint-disable react/prop-types */
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { KIT_BAG } from "../constants";
 import SectionTitle from "./SectionTitle";
 import GearIcon from "./GearIcon";
+import ScoutingNetwork from "./ScoutingNetwork";
+import ProjectModal from "./ProjectModal";
 
 // One tool I ship real work with, and where I used it
 function MainTool({ item }) {
@@ -67,21 +70,32 @@ function GearCard({ item, index }) {
   );
 }
 
-const TechStack = () => (
-  <div className="pb-10">
-    <SectionTitle
-      tag="03 · The Kit Bag"
-      title="Tech Stack"
-      subtitle="Everything I pack for a match. Each piece of gear holds one area of the stack, with where I actually used it."
-    />
-    <div className="kit-bag mx-auto max-w-6xl border-[4px] border-[#111] p-3 shadow-[6px_6px_0_#111] sm:p-5">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {KIT_BAG.map((item, i) => (
-          <GearCard key={item.key} item={item} index={i} />
-        ))}
+const TechStack = () => {
+  const [selected, setSelected] = useState(null);
+  return (
+    <div className="pb-10">
+      <SectionTitle
+        tag="03 · The Kit Bag"
+        title="Tech Stack"
+        subtitle="Everything I pack for a match. Each piece of gear holds one area of the stack, with where I actually used it."
+      />
+      <div className="kit-bag mx-auto max-w-6xl border-[4px] border-[#111] p-3 shadow-[6px_6px_0_#111] sm:p-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {KIT_BAG.map((item, i) => (
+            <GearCard key={item.key} item={item} index={i} />
+          ))}
+        </div>
       </div>
+
+      {/* which tool went into which project */}
+      <div className="mx-auto mt-8 max-w-6xl">
+        <h3 className="manga-display text-2xl tracking-wide text-[#111] sm:text-3xl">Scouting network</h3>
+        <p className="mb-3 text-sm text-[#555]">Every tool linked to the projects it was used in. Tap a tool to see its projects, tap a project to open it.</p>
+        <ScoutingNetwork onSelect={setSelected} />
+      </div>
+      <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </div>
-  </div>
-);
+  );
+};
 
 export default TechStack;
