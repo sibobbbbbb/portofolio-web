@@ -46,7 +46,8 @@ export function run(rig, phase, amount = 1) {
   rig.root.position.y += Math.abs(c) * 0.08 * amount;
 }
 
-// Kick with the right leg. wind: 0..1 back swing, strike: 0..1 follow through
+// Kick with the right leg. wind: 0..1 back swing, strike: 0..1 follow through.
+// The arms stay low and counter-swing against the kicking leg, like a real pass, instead of flying out sideways.
 export function kick(rig, wind, strike) {
   const back = wind * (1 - strike);
   rig.thighR.rotation.x += lerp(0, 0.95, back) + lerp(0, -1.55, strike);
@@ -54,12 +55,15 @@ export function kick(rig, wind, strike) {
   rig.thighL.rotation.x += -0.25 * wind;
   rig.shinL.rotation.x += 0.35 * wind;
   rig.torso.rotation.x += 0.12 * back - 0.3 * strike;
-  rig.torso.rotation.y += 0.25 * back - 0.35 * strike;
-  rig.armL.rotation.z += 1.1 * wind;
-  rig.armR.rotation.z -= 0.9 * wind;
-  rig.armL.rotation.x += -0.4 * strike;
-  rig.armR.rotation.x += 0.6 * strike;
-  rig.head.rotation.x += 0.15 * back;
+  rig.torso.rotation.y += 0.3 * back - 0.4 * strike;
+  // balance arm (left) opens a little and leads forward on the strike; the right arm swings back
+  rig.armL.rotation.z += 0.5 * wind;
+  rig.armR.rotation.z -= 0.28 * wind;
+  rig.armL.rotation.x += 0.35 * back - 0.75 * strike;
+  rig.armR.rotation.x += -0.3 * back + 0.55 * strike;
+  rig.foreL.rotation.x += -0.55 * wind;
+  rig.foreR.rotation.x += -0.4 * wind;
+  rig.head.rotation.x += 0.15 * back + 0.1 * strike;
   rig.root.position.y += -0.06 * back + 0.05 * strike;
 }
 
@@ -85,34 +89,37 @@ export function celebrate(rig, t, amount = 1) {
   Overhead (bicycle) kick, original choreography.
   load: 0..1 crouch before the jump, flip: 0..1 from take-off to contact,
   strike: 0..1 the kicking leg whipping over, fall: 0..1 coming down onto the back.
+  recover: 0..1 getting back on his feet; at 1 the move is fully gone, so he stands straight to celebrate.
   Writes leg/arm/torso joints; the body rotation itself is set by the caller.
 */
-export function overhead(rig, load, flip, strike, fall) {
+export function overhead(rig, load, flip, strike, fall, recover = 0) {
+  // every joint is scaled by k, so the whole move fades out while he stands up (and never replays)
+  const k = 1 - recover;
   const air = flip * (1 - fall);
   // crouch
-  rig.thighL.rotation.x += -0.7 * load * (1 - flip);
-  rig.thighR.rotation.x += -0.7 * load * (1 - flip);
-  rig.shinL.rotation.x += 1.2 * load * (1 - flip);
-  rig.shinR.rotation.x += 1.2 * load * (1 - flip);
-  rig.torso.rotation.x += 0.35 * load * (1 - flip);
+  rig.thighL.rotation.x += -0.7 * load * (1 - flip) * k;
+  rig.thighR.rotation.x += -0.7 * load * (1 - flip) * k;
+  rig.shinL.rotation.x += 1.2 * load * (1 - flip) * k;
+  rig.shinR.rotation.x += 1.2 * load * (1 - flip) * k;
+  rig.torso.rotation.x += 0.35 * load * (1 - flip) * k;
   // scissor: the left leg swings up first and drops, the right leg loads then whips over
   const scissor = Math.sin(Math.min(flip * 1.4, 1) * Math.PI);
-  rig.thighL.rotation.x += -1.7 * scissor * (1 - fall) + 0.5 * strike * (1 - fall);
-  rig.shinL.rotation.x += 0.8 * scissor * (1 - fall);
-  rig.thighR.rotation.x += lerp(0.5 * air, -2.3, strike) * (1 - fall);
-  rig.shinR.rotation.x += lerp(1.5 * air, 0.05, strike) * (1 - fall);
+  rig.thighL.rotation.x += (-1.7 * scissor * (1 - fall) + 0.5 * strike * (1 - fall)) * k;
+  rig.shinL.rotation.x += 0.8 * scissor * (1 - fall) * k;
+  rig.thighR.rotation.x += lerp(0.5 * air, -2.3, strike) * (1 - fall) * k;
+  rig.shinR.rotation.x += lerp(1.5 * air, 0.05, strike) * (1 - fall) * k;
   // arms thrown out for balance, chest open to the sky
-  rig.armL.rotation.z += 1.35 * air;
-  rig.armR.rotation.z -= 1.35 * air;
-  rig.armL.rotation.x += 0.5 * air;
-  rig.armR.rotation.x += 0.5 * air;
-  rig.torso.rotation.x += -0.25 * air;
-  rig.head.rotation.x += 0.45 * air;
+  rig.armL.rotation.z += 1.35 * air * k;
+  rig.armR.rotation.z -= 1.35 * air * k;
+  rig.armL.rotation.x += 0.5 * air * k;
+  rig.armR.rotation.x += 0.5 * air * k;
+  rig.torso.rotation.x += -0.25 * air * k;
+  rig.head.rotation.x += 0.45 * air * k;
   // landing: arms down to cushion, knees up
-  rig.armL.rotation.z += 0.6 * fall;
-  rig.armR.rotation.z -= 0.6 * fall;
-  rig.thighL.rotation.x += -0.9 * fall;
-  rig.thighR.rotation.x += -0.6 * fall;
-  rig.shinL.rotation.x += 1.0 * fall;
-  rig.shinR.rotation.x += 0.8 * fall;
+  rig.armL.rotation.z += 0.6 * fall * k;
+  rig.armR.rotation.z -= 0.6 * fall * k;
+  rig.thighL.rotation.x += -0.9 * fall * k;
+  rig.thighR.rotation.x += -0.6 * fall * k;
+  rig.shinL.rotation.x += 1.0 * fall * k;
+  rig.shinR.rotation.x += 0.8 * fall * k;
 }
