@@ -81,6 +81,7 @@ export default function Protagonist({ mode }) {
     turn.current = THREE.MathUtils.lerp(turn.current, targetTurn, 1 - Math.exp(-delta * 6));
     r.root.parent.rotation.y = turn.current;
     r.setExpression(face);
+    r.sync();
 
     // wind rings from the kicking boot towards the shot direction
     r.shinR.getWorldPosition(origin);
@@ -92,7 +93,7 @@ export default function Protagonist({ mode }) {
   return (
     <>
       <group position={cfg.position}>
-        <Player ref={rig} captain={cfg.captain} number={cfg.number} expression="focus" iris={cfg.captain ? "#6b3a1c" : "#2c4a7a"} />
+        <Player ref={rig} captain={cfg.captain} number={cfg.number} expression="focus" iris={cfg.captain ? "#6b3a1c" : "#2c4a7a"} model />
       </group>
       <WindBurst refs={wind} />
     </>
