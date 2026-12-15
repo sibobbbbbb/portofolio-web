@@ -178,7 +178,7 @@ export default function World({ onSwitch2D }) {
         flat
         shadows
         dpr={[1, 1.5]}
-        camera={{ fov: 50, near: 0.1, far: 900, position: [0, 2.6, 9.6] }}
+        camera={{ fov: 50, near: 0.1, far: 900, position: [0, 2.3, 7.3] }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onPointerMissed={() => (document.body.style.cursor = "")}
       >

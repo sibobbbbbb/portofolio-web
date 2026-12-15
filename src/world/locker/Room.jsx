@@ -264,12 +264,12 @@ function TunnelDoor({ spot, go }) {
           <boxGeometry args={[0.14, 2.54, 0.12]} />
         </ToonMesh>
       ))}
-      {/* sunlight from the pitch */}
-      <mesh position={[0, 1.27, 0.0]}>
+      {/* sunlight from the pitch: in front of the wall's stripe and dado, so they can't flicker through */}
+      <mesh position={[0, 1.27, 0.07]}>
         <planeGeometry args={[1.66, 2.54]} />
         <meshBasicMaterial ref={glow} color="#fff1c9" toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0.6, 0.02]}>
+      <mesh position={[0, 0.6, 0.08]}>
         <planeGeometry args={[1.66, 1.2]} />
         <meshBasicMaterial color="#7fd36b" transparent opacity={0.55} toneMapped={false} />
       </mesh>
@@ -301,7 +301,7 @@ export default function Room({ spot, go }) {
         shadow-camera-bottom={-4}
         shadow-bias={-0.0004}
       />
-      <pointLight position={[5.6, 1.6, 1.2]} color="#ffd9a0" intensity={4} distance={6} />
+      <pointLight position={[5.6, 1.6, -2.55]} color="#ffd9a0" intensity={4} distance={6} />
 
       <Shell />
       {[-1.8, -0.9, 0.9, 1.8].map((x, i) => (
