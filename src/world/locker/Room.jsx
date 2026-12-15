@@ -114,17 +114,13 @@ function Shell() {
 }
 
 // A team-mate's locker. With a `fact`, a tap swings the door open and shows what is inside.
-function Locker({ x, number, children, open = false, fact, enabled = false }) {
+function Locker({ x, number, children, open = false, fact, enabled = false, opened = false, onToggle }) {
   const z = PLACES.lockers.z + 0.3;
-  const [opened, setOpened] = useState(false);
   const door = useRef();
   const { handlers, lift } = useHotspot(() => {
-    setOpened((o) => !o);
+    onToggle?.(number);
     sfx("click");
   }, { enabled: enabled && !!fact });
-  useEffect(() => {
-    if (!enabled) setOpened(false);
-  }, [enabled]);
   useFrame((_, delta) => {
     if (!door.current) return;
     const target = opened ? -1.9 : -lift.current * 0.12;
@@ -191,7 +187,8 @@ function Locker({ x, number, children, open = false, fact, enabled = false }) {
             </group>
           </group>
           {opened && fact && (
-            <Html position={[0.1, 0.35, 0.45]} center zIndexRange={[25, 0]}>
+            // high on the locker, clear of the kit bag tag on the bench below
+            <Html position={[0, 0.62, 0.45]} center zIndexRange={[25, 0]}>
               <div className="w-44 border-2 border-[#111] bg-[#fffaf0] p-2 text-left text-[#111] shadow-[3px_3px_0_#ff8a3d]">
                 <p className="manga-display text-sm tracking-wide text-[#d9601a]">{fact.title}</p>
                 <p className="text-[11px] font-semibold leading-snug">{fact.text}</p>
@@ -327,6 +324,11 @@ function TunnelDoor({ spot, go }) {
 
 // `night` dims the room to a stadium-at-night mood; `flash` (0..1) pops the lights white for the whistle
 export default function Room({ spot, go, night = false, flash }) {
+  // one team-mate's locker open at a time, all shut when leaving the overview
+  const [openLocker, setOpenLocker] = useState(null);
+  useEffect(() => {
+    if (spot !== "hub") setOpenLocker(null);
+  }, [spot]);
   const hemi = useRef();
   const sun = useRef();
   const neon = useRef();
@@ -359,7 +361,17 @@ export default function Room({ spot, go, night = false, flash }) {
       <Shell />
       {[-1.8, -0.9, 0.9, 1.8].map((x, i) => {
         const number = [4, 8, 9, 1][i];
-        return <Locker key={x} x={x} number={number} fact={LOCKER_FACTS[number]} enabled={spot === "hub"} />;
+        return (
+          <Locker
+            key={x}
+            x={x}
+            number={number}
+            fact={LOCKER_FACTS[number]}
+            enabled={spot === "hub"}
+            opened={openLocker === number}
+            onToggle={(n) => setOpenLocker((cur) => (cur === n ? null : n))}
+          />
+        );
       })}
       <MyLocker spot={spot} go={go} />
       <Bench />

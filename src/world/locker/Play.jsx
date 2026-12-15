@@ -11,6 +11,7 @@ import useHotspot from "./useHotspot";
 // Little things to play with in the dressing room: keepy-uppy, the coach's whistle and the light switch.
 
 const R = 0.34; // ball radius
+const WOOD = "#c98a4b";
 const GRAVITY = 9;
 const BEST_KEY = "portfolio-keepy-best";
 
@@ -93,7 +94,7 @@ function KeepyUppy({ enabled, home = [1.3, 0, 1.6] }) {
         <Toon color="#ffffff" vertexColors />
         <Ink thickness={0.025} />
         {enabled && (
-          <Html position={[0, 0.7, 0]} center zIndexRange={[18, 0]}>
+          <Html position={[0, -0.55, 0]} center zIndexRange={[18, 0]}>
             {score > 0 ? (
               <span className="manga-display pointer-events-none whitespace-nowrap text-3xl text-[#ff8a3d] [text-shadow:2px_2px_0_#111]">{score}</span>
             ) : (
@@ -106,9 +107,12 @@ function KeepyUppy({ enabled, home = [1.3, 0, 1.6] }) {
   );
 }
 
-// The coach's whistle on a hook: blows, and the lights flash
+// Coach's corner on the right of the room: a little table with the whistle on it, and a floor lamp.
+// Both stand on the floor in open space, so their tags never sit on top of the walls' tags.
+
+// The whistle lies on the coach's table: tap to blow it, the lights flash
 function Whistle({ enabled, flash, ...props }) {
-  const group = useRef();
+  const whistle = useRef();
   const { handlers, lift } = useHotspot(
     () => {
       sfx("whistle", 0, true);
@@ -117,33 +121,44 @@ function Whistle({ enabled, flash, ...props }) {
     { enabled }
   );
   useFrame((state) => {
-    if (group.current) group.current.rotation.z = Math.sin(state.clock.elapsedTime * 2) * 0.08 + lift.current * 0.3;
+    if (!whistle.current) return;
+    whistle.current.position.y = 0.86 + lift.current * 0.08 + Math.max(0, flash.current) * 0.12;
+    whistle.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.5) * 0.05 + lift.current * 0.4;
   });
   return (
-    <group {...props}>
-      <ToonMesh position={[0, 0.25, 0.02]} color={COLORS.ink} outline={0}>
-        <cylinderGeometry args={[0.02, 0.02, 0.05, 6]} />
+    <group {...props} {...handlers}>
+      {/* table */}
+      <ToonMesh position={[0, 0.78, 0]} color={WOOD} outline={0.02}>
+        <cylinderGeometry args={[0.38, 0.38, 0.05, 20]} />
       </ToonMesh>
-      <group ref={group} position={[0, 0.25, 0.04]} {...handlers}>
-        {/* lanyard */}
-        <ToonMesh position={[0, -0.18, 0]} color={COLORS.orange} outline={0.008}>
-          <torusGeometry args={[0.16, 0.012, 6, 20, Math.PI * 1.15]} />
+      <ToonMesh position={[0, 0.39, 0]} color={COLORS.ink} outline={0.01}>
+        <cylinderGeometry args={[0.04, 0.05, 0.76, 8]} />
+      </ToonMesh>
+      <ToonMesh position={[0, 0.02, 0]} color={COLORS.ink} outline={0.01}>
+        <cylinderGeometry args={[0.22, 0.25, 0.04, 14]} />
+      </ToonMesh>
+      {/* clipboard */}
+      <ToonMesh position={[-0.12, 0.815, 0.05]} rotation={[0, 0.3, 0]} color={COLORS.paper} outline={0.01}>
+        <boxGeometry args={[0.22, 0.015, 0.3]} />
+      </ToonMesh>
+      {/* the whistle and its lanyard */}
+      <group ref={whistle} position={[0.13, 0.86, 0]}>
+        <ToonMesh rotation={[0, 0, Math.PI / 2]} color="#d9dde3" outline={0.012}>
+          <cylinderGeometry args={[0.07, 0.07, 0.1, 14]} />
         </ToonMesh>
-        <group position={[0, -0.36, 0.02]}>
-          <ToonMesh rotation={[0, 0, Math.PI / 2]} color="#d9dde3" outline={0.012}>
-            <cylinderGeometry args={[0.07, 0.07, 0.1, 14]} />
-          </ToonMesh>
-          <ToonMesh position={[0.1, 0.03, 0]} color="#d9dde3" outline={0.012}>
-            <boxGeometry args={[0.12, 0.05, 0.06]} />
-          </ToonMesh>
-        </group>
-        {/* bigger tap target */}
-        <mesh visible={false} position={[0, -0.25, 0]}>
-          <boxGeometry args={[0.4, 0.5, 0.2]} />
-        </mesh>
+        <ToonMesh position={[0.1, 0.02, 0]} color="#d9dde3" outline={0.012}>
+          <boxGeometry args={[0.12, 0.05, 0.06]} />
+        </ToonMesh>
+        <ToonMesh position={[-0.12, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]} color={COLORS.orange} outline={0.006}>
+          <torusGeometry args={[0.09, 0.01, 6, 18]} />
+        </ToonMesh>
       </group>
+      {/* bigger tap target */}
+      <mesh visible={false} position={[0, 0.6, 0]}>
+        <boxGeometry args={[0.8, 1.2, 0.8]} />
+      </mesh>
       {enabled && (
-        <Html position={[0.5, 0.0, 0.1]} center zIndexRange={[18, 0]}>
+        <Html position={[0, -0.05, 0.3]} center zIndexRange={[18, 0]}>
           <Tip>Whistle</Tip>
         </Html>
       )}
@@ -151,30 +166,48 @@ function Whistle({ enabled, flash, ...props }) {
   );
 }
 
-function LightSwitch({ enabled, night, setNight, ...props }) {
-  const toggle = useRef();
-  const { handlers } = useHotspot(
+// Floor lamp with a pull cord: tap for a night match
+function NightLamp({ enabled, night, setNight, ...props }) {
+  const shade = useRef();
+  const { handlers, lift } = useHotspot(
     () => {
       setNight((n) => !n);
       sfx("click");
     },
     { enabled }
   );
-  useFrame((_, delta) => {
-    if (toggle.current) toggle.current.rotation.x = THREE.MathUtils.lerp(toggle.current.rotation.x, night ? 0.45 : -0.45, 1 - Math.exp(-delta * 12));
+  useFrame(() => {
+    if (shade.current) shade.current.position.y = 1.62 - lift.current * 0.03;
   });
   return (
     <group {...props} {...handlers}>
-      <ToonMesh color="#1d2433" outline={0.015}>
-        <boxGeometry args={[0.24, 0.34, 0.03]} />
+      <ToonMesh position={[0, 0.02, 0]} color={COLORS.ink} outline={0.01}>
+        <cylinderGeometry args={[0.2, 0.22, 0.04, 14]} />
       </ToonMesh>
-      <group ref={toggle} position={[0, 0, 0.03]}>
-        <ToonMesh color={night ? COLORS.orange : COLORS.paper} outline={0.01}>
-          <boxGeometry args={[0.07, 0.14, 0.05]} />
+      <ToonMesh position={[0, 0.8, 0]} color={COLORS.ink} outline={0.01}>
+        <cylinderGeometry args={[0.025, 0.025, 1.6, 8]} />
+      </ToonMesh>
+      <group ref={shade} position={[0, 1.62, 0]}>
+        <ToonMesh color={COLORS.orange} outline={0.015}>
+          <cylinderGeometry args={[0.14, 0.26, 0.3, 16, 1, true]} />
         </ToonMesh>
+        {/* the bulb glows at night */}
+        <mesh position={[0, -0.08, 0]}>
+          <sphereGeometry args={[0.08, 12, 10]} />
+          <meshBasicMaterial color={night ? "#ffe2a8" : "#d9dde3"} toneMapped={false} />
+        </mesh>
+        {/* pull cord */}
+        <mesh position={[0.12, -0.3, 0]}>
+          <cylinderGeometry args={[0.006, 0.006, 0.32, 4]} />
+          <meshBasicMaterial color={COLORS.ink} />
+        </mesh>
       </group>
+      {night && <pointLight position={[0, 1.5, 0]} color="#ffcf8a" intensity={5} distance={5} />}
+      <mesh visible={false} position={[0, 0.9, 0]}>
+        <boxGeometry args={[0.6, 1.9, 0.6]} />
+      </mesh>
       {enabled && (
-        <Html position={[0.55, 0, 0.05]} center zIndexRange={[18, 0]}>
+        <Html position={[0, -0.05, 0.3]} center zIndexRange={[18, 0]}>
           <Tip>{night ? "Lights on" : "Night match"}</Tip>
         </Html>
       )}
@@ -190,9 +223,9 @@ export default function Play({ enabled, night, setNight, flash }) {
   return (
     <group>
       <KeepyUppy enabled={enabled} />
-      {/* on the back wall, between the lockers and the club wall */}
-      <Whistle enabled={enabled} flash={flash} position={[2.78, 2.35, -4.36]} />
-      <LightSwitch enabled={enabled} night={night} setNight={setNight} position={[2.78, 1.45, -4.36]} />
+      {/* coach's corner, front right of the room */}
+      <Whistle enabled={enabled} flash={flash} position={[3.7, 0, 0.5]} />
+      <NightLamp enabled={enabled} night={night} setNight={setNight} position={[5.0, 0, -1.1]} />
     </group>
   );
 }

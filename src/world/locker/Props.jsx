@@ -255,7 +255,7 @@ export default function Props() {
       <BallRack position={[-5.3, 0, -1.4]} rotation={[0, 0.5, 0]} />
       <Cone position={[-4.1, 0, 0.7]} stack={3} />
       <Cone position={[-3.4, 0, 1.4]} />
-      <Cone position={[3.9, 0, 1.1]} stack={2} />
+      <Cone position={[2.6, 0, 2.9]} stack={2} />
       <BottleCrate position={[3.2, 0, -2.45]} rotation={[0, -0.2, 0]} />
       <WallClock position={[2.55, 3.45, -4.33]} />
       <CeilingFan position={[-2.6, 3.95, 0.8]} />
